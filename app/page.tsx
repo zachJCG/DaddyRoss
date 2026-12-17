@@ -32,18 +32,46 @@ export default async function Home() {
           <h2 id="meet" className="h2">From the Park Board to Council President</h2>
           <p className="lead mt-5 max-w-3xl">{site.about.teaser}</p>
           <Experience />
-          <figure className="mt-12 overflow-hidden rounded-[20px] bg-white shadow-sm">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[minmax(0,320px)_minmax(0,320px)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={site.photos.community.src}
-              alt={site.photos.community.alt}
-              width={site.photos.community.w}
-              height={site.photos.community.h}
+              src={site.photos.councilDesk.src}
+              alt={site.photos.councilDesk.alt}
+              width={site.photos.councilDesk.w}
+              height={site.photos.councilDesk.h}
               loading="lazy"
-              className="aspect-[16/9] w-full object-cover sm:aspect-[2/1]"
+              className="aspect-[3/4] h-full w-full rounded-[20px] object-cover object-top sm:row-span-2 lg:aspect-auto"
             />
-            <figcaption className="px-6 py-4 text-base text-slate">{site.photos.community.caption}</figcaption>
-          </figure>
+            <figure className="relative flex flex-col overflow-hidden rounded-[20px] bg-white sm:col-span-1 lg:col-span-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={site.photos.community.src}
+                alt={site.photos.community.alt}
+                width={site.photos.community.w}
+                height={site.photos.community.h}
+                loading="lazy"
+                className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
+              />
+              <figcaption className="bg-navy px-5 py-3 text-base text-white lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-navy/85">
+                {site.photos.community.caption}
+              </figcaption>
+            </figure>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={site.photos.casual.src}
+              alt={site.photos.casual.alt}
+              width={site.photos.casual.w}
+              height={site.photos.casual.h}
+              loading="lazy"
+              className="aspect-square h-full w-full rounded-[20px] object-cover lg:aspect-auto"
+            />
+            <div className="flex flex-col justify-center rounded-[20px] bg-teal p-8 text-white sm:col-span-2 lg:col-span-2">
+              <p className="text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-tight">
+                &ldquo;{site.about.quote}&rdquo;
+              </p>
+              <p className="mt-2 text-base font-medium uppercase tracking-[0.2em] text-navy">Ross Widenor</p>
+            </div>
+          </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/about" className="btn btn-outline-navy">More About Ross</Link>
             <a href={site.about.recordSource.url} className="btn btn-outline-navy">Read: {site.about.recordSource.subtitle}</a>
