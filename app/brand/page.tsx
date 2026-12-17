@@ -1,0 +1,280 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { site } from "@/content/site";
+import { brandFiles, inDir, stem, humanSize, titleFromStem, trimSize, type BrandFile } from "@/lib/brandFiles";
+import Logo from "@/components/Logo";
+import CopyButton from "@/components/CopyButton";
+
+export const metadata: Metadata = {
+  title: "Brand Kit",
+  description: "Logos, colors, type, print pieces, social graphics and the donate QR code for Ross Widenor for Mayor.",
+  alternates: { types: { "application/json": "/brand/brand.json", "text/markdown": "/brand/README.md" } },
+};
+
+const colorInfo: Record<string, { name: string; role: string }> = {
+  fallsTeal: { name: "Falls Teal", role: "Main brand color, backgrounds, rules" },
+  deepWater: { name: "Deep Water", role: "Text, dark backgrounds, base band" },
+  riverBlue: { name: "River Blue", role: "Accent, the river line" },
+  seafoam: { name: "Seafoam", role: "Light accent on teal and navy" },
+  paper: { name: "Paper", role: "Light backgrounds" },
+  white: { name: "White", role: "Type on teal and navy" },
+  sun: { name: "Sun", role: "Donate buttons only" },
+  slate: { name: "Slate", role: "Secondary body text on light" },
+};
+
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+
+function tileBg(name: string) {
+  if (/on-teal/.test(name)) return "bg-teal";
+  if (/reverse|white/.test(name)) return "bg-navy";
+  return "bg-white";
+}
+
+function Dl({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} download className="rounded-full border-2 border-navy/15 px-3 py-1 text-sm font-bold hover:border-river hover:text-river">
+      {children}
+    </a>
+  );
+}
+
+function Thumb({ f }: { f: BrandFile }) {
+  return (
+    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-foam/50 p-3">
+      <Image
+        src={f.url}
+        alt=""
+        width={f.width ?? 800}
+        height={f.height ?? 600}
+        sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
+        className="max-h-full w-auto object-contain"
+      />
+    </div>
+  );
+}
+
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="scroll-mt-20 text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold">
+      {children}
+    </h2>
+  );
+}
+
+export default function BrandPage() {
+  const files = brandFiles();
+  const logoSvgs = inDir(files, "logos/svg", "svg");
+  const logoPngs = inDir(files, "logos/png", "png");
+  const printPdfs = inDir(files, "print", "pdf");
+  const printPngs = inDir(files, "print", "png");
+  const social = [...inDir(files, "social", "png"), ...inDir(files, "web", "png")];
+  const colors = site.brand.colors as Record<string, string>;
+  const express = site.brand.express as Record<string, string>;
+  const zip = files.find((f) => f.name.endsWith(".zip"));
+
+  // PNG export for an SVG logo, matched by name (sign lockup PNG has no color suffix).
+  const pngFor = (svg: string) => {
+    const s = stem(svg);
+    return logoPngs.find((p) => stem(p.name) === s) ?? (s.startsWith("logo-sign-lockup-white") ? logoPngs.find((p) => stem(p.name) === "logo-sign-lockup") : undefined);
+  };
+
+  const toc = [
+    ["logos", "Logos"],
+    ["colors", "Colors"],
+    ["type", "Type"],
+    ["print", "Print"],
+    ["social", "Social & Web"],
+    ["qr", "QR Code"],
+    ["express", "Editable Masters"],
+    ["files", "All Files"],
+  ];
+
+  return (
+    <>
+      <section className="bg-paper pb-12 pt-14 sm:pt-20">
+        <div className="wrap">
+          <Logo width={260} className="h-auto w-[240px] sm:w-[280px]" />
+          <h1 className="mt-10 text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-none">Brand Kit</h1>
+          <p className="lead mt-5 max-w-2xl">
+            Everything you need to make campaign materials that look right — logos, colors, type, print pieces and social graphics.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="/brand/ross-widenor-brand-kit.zip" download className="btn btn-navy">
+              Download Full Kit (.zip{zip ? `, ${humanSize(zip.bytes)}` : ""})
+            </a>
+            <a href="/brand/README.md" className="btn btn-outline-navy">README</a>
+            <a href="/brand/brand.json" className="btn btn-outline-navy">brand.json</a>
+          </div>
+          <nav aria-label="Brand kit sections" className="mt-10">
+            <ul className="flex flex-wrap gap-2">
+              {toc.map(([id, label]) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-medium shadow-sm hover:text-river">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </section>
+
+      <div className="bg-white">
+        <div className="wrap grid gap-20 py-16 sm:py-24">
+          {/* Logos */}
+          <section aria-labelledby="logos">
+            <H2 id="logos">Logos</H2>
+            <p className="mt-2 max-w-3xl text-slate">
+              A wordmark set in Outfit — no icon. Letters are outlined, so the SVGs work without the font. Minimum width 160 px on screen, 1.25 in in print. Don&apos;t redraw, stretch or recolor.
+            </p>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {logoSvgs.map((f) => {
+                const png = pngFor(f.name);
+                return (
+                  <li key={f.path} className="flex flex-col gap-3">
+                    <div className={`flex aspect-[5/3] items-center justify-center rounded-xl p-6 ring-1 ring-navy/10 ${tileBg(f.name)}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={f.url} alt="" width={1072} height={437} loading="lazy" className="h-auto w-full" />
+                    </div>
+                    <p className="text-base font-bold leading-snug">{titleFromStem(stem(f.name).replace(/^logo-/, ""))}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Dl href={f.url}>SVG</Dl>
+                      {png && <Dl href={png.url}>PNG</Dl>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {/* Colors */}
+          <section aria-labelledby="colors">
+            <H2 id="colors">Colors</H2>
+            <p className="mt-2 max-w-3xl text-slate">
+              Click a hex code to copy it. White on Falls Teal is for large type only; use Deep Water or white-on-navy for body copy.
+            </p>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {Object.entries(colors).map(([key, hex]) => (
+                <li key={key} className="overflow-hidden rounded-xl ring-1 ring-navy/10">
+                  <div className="h-28" style={{ background: hex }} />
+                  <div className="flex flex-col items-start gap-2 p-4">
+                    <p className="text-lg font-bold">{colorInfo[key]?.name ?? key}</p>
+                    <p className="text-base text-slate">{colorInfo[key]?.role}</p>
+                    <CopyButton value={hex.toUpperCase()} label={`${colorInfo[key]?.name ?? key} hex`} />
+                    <p className="text-sm text-slate">RGB {rgb(hex)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Type */}
+          <section aria-labelledby="type">
+            <H2 id="type">Type</H2>
+            <p className="mt-2 max-w-3xl text-slate">
+              Outfit for everything — free under the SIL Open Font License on{" "}
+              <a href="https://fonts.google.com/specimen/Outfit" className="font-medium text-river underline underline-offset-2">Google Fonts</a> and Adobe Fonts.
+            </p>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              <div className="rounded-xl bg-paper p-6">
+                <p className="text-5xl font-bold leading-none">Aa</p>
+                <p className="mt-4 font-bold">Bold 700</p>
+                <p className="text-base text-slate">Names and headlines</p>
+              </div>
+              <div className="rounded-xl bg-paper p-6">
+                <p className="text-2xl font-medium uppercase leading-none tracking-[0.3em]">Tracked</p>
+                <p className="mt-6 font-bold">Medium 500</p>
+                <p className="text-base text-slate">Tracked caps labels (0.25–0.48 em)</p>
+              </div>
+              <div className="rounded-xl bg-paper p-6">
+                <p className="text-2xl leading-snug">Body text reads easily.</p>
+                <p className="mt-4 font-bold">Regular 400</p>
+                <p className="text-base text-slate">Body text and disclaimers</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Print */}
+          <section aria-labelledby="print">
+            <H2 id="print">Print</H2>
+            <p className="mt-2 max-w-3xl text-slate">Print-ready PDFs at trim size. Ask your printer about bleed, and proof the QR code before a full run.</p>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {printPdfs.map((pdf) => {
+                const png = printPngs.find((p) => stem(p.name) === stem(pdf.name));
+                return (
+                  <li key={pdf.path} className="flex flex-col gap-3">
+                    {png && <Thumb f={png} />}
+                    <p className="text-base font-bold leading-snug">{titleFromStem(stem(pdf.name))}</p>
+                    <p className="-mt-2 text-sm text-slate">{trimSize(pdf.name)}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Dl href={pdf.url}>PDF · {humanSize(pdf.bytes)}</Dl>
+                      {png && <Dl href={png.url}>PNG</Dl>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {/* Social & web */}
+          <section aria-labelledby="social">
+            <H2 id="social">Social &amp; Web</H2>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {social.map((f) => (
+                <li key={f.path} className="flex flex-col gap-3">
+                  <Thumb f={f} />
+                  <p className="text-base font-bold leading-snug">{titleFromStem(stem(f.name))}</p>
+                  <p className="-mt-2 text-sm text-slate">{f.width} × {f.height} px</p>
+                  <div><Dl href={f.url}>PNG · {humanSize(f.bytes)}</Dl></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* QR */}
+          <section aria-labelledby="qr">
+            <H2 id="qr">Donate QR Code</H2>
+            <div className="mt-8 flex flex-wrap items-center gap-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/qr/actblue-donate-qr.svg" alt="QR code for the ActBlue donation page" width={180} height={180} className="rounded-xl ring-1 ring-navy/10" />
+              <div className="flex flex-col items-start gap-3">
+                <p className="max-w-md text-slate">Opens {site.donateUrl.replace("https://", "")}</p>
+                <div className="flex gap-2">
+                  {inDir(files, "qr").map((f) => <Dl key={f.path} href={f.url}>{f.ext.toUpperCase()}</Dl>)}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Express */}
+          <section aria-labelledby="express">
+            <H2 id="express">Editable Masters</H2>
+            <p className="mt-2 max-w-3xl text-slate">The Adobe Express files the kit was built from. White squares marked &ldquo;QR CODE&rdquo; are placeholders.</p>
+            <ul className="mt-6 flex flex-wrap gap-3">
+              {Object.entries(express).map(([k, url]) => (
+                <li key={k}>
+                  <a href={url} className="btn btn-outline-navy">{k[0].toUpperCase() + k.slice(1)} Kit in Adobe Express</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* All files */}
+          <section aria-labelledby="files">
+            <H2 id="files">All Files</H2>
+            <p className="mt-2 text-slate">{files.length} files in the kit.</p>
+            <ul className="mt-6 columns-1 gap-8 text-base sm:columns-2 lg:columns-3">
+              {files.map((f) => (
+                <li key={f.path} className="break-inside-avoid py-1">
+                  <a href={f.url} className="text-river underline-offset-2 hover:underline">{f.path}</a>{" "}
+                  <span className="text-sm text-slate">{humanSize(f.bytes)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

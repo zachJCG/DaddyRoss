@@ -1,28 +1,38 @@
 # Ross Widenor for Mayor — Campaign Site
 
-Next.js (App Router) one-page site built from the campaign brand kit. Fully static — deploys to Vercel with zero config.
+Next.js (App Router) + Tailwind, deployed on Vercel. The full build spec is in [`docs/SITE-BUILD.md`](docs/SITE-BUILD.md), and notes from the discovery call are in [`docs/discovery-notes.md`](docs/discovery-notes.md).
 
-## Edit the words
+## Where things live
 
-All copy lives in `content/site.ts`. Colors, donor circles, values, donate link and disclaimer come from `content/brand.json` (copied from the brand kit).
-
-**Before launch:** replace the DRAFT value descriptions and the "Meet Ross" bio in `content/site.ts`, and confirm the exact "Paid for by" committee name.
+| What | Where |
+|---|---|
+| Brand kit (source of truth: colors, logos, donate link, disclaimer) | `brand/` (copied to `public/brand/` on every dev/build run) |
+| Photos | `brand/photos/` |
+| All site copy | `content/site.ts`. Search for `TODO(ross):` to find copy that still needs Ross's words |
+| Newsletter feed | `lib/substack.ts` reads rossmunroefalls.substack.com/feed hourly |
+| Signup form API | `app/api/signup/route.ts` |
 
 ## Run locally
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
-npm run build   # production build
+npm run build
 ```
 
 ## Deploy on Vercel
 
-1. Import this GitHub repo at vercel.com/new — the Next.js preset is detected automatically.
-2. Optional: set `NEXT_PUBLIC_SITE_URL` (e.g. `https://rosswidenor.com`) once a custom domain is attached, so share previews use it.
+1. Import `zachJCG/DaddyRoss`. The Next.js preset is detected automatically, and the root directory is `/`.
+2. Environment variables (Project → Settings → Environment Variables):
 
-## Assets
+   | Name | Value |
+   |---|---|
+   | `SIGNUP_PROVIDER` | `webhook` or `resend` |
+   | `SIGNUP_WEBHOOK_URL` | Zapier / Make / Apps Script URL (webhook) |
+   | `RESEND_API_KEY`, `SIGNUP_NOTIFY_EMAIL`, `SIGNUP_FROM_EMAIL` | for `resend` only |
+   | `NEXT_PUBLIC_SITE_URL` | `https://<domain>` |
 
-- `public/brand/` — outlined SVG logos and donate QR code (do not redraw)
-- `public/share/` — downloadable social graphics and video call background
-- `app/opengraph-image.png`, `app/icon.png` — link preview image and favicon
+3. Turn on Web Analytics.
+4. Domain (registered at Squarespace): add it in Vercel → Domains, then in Squarespace DNS set an `A` record on `@` to `76.76.21.21` and a `CNAME` on `www` to `cname.vercel-dns.com`. Use whatever records Vercel shows if they differ.
+
+Until `SIGNUP_PROVIDER` is set, the form shows a friendly "couldn't send" error.

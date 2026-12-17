@@ -1,191 +1,116 @@
-import River from "@/components/River";
-import PaperCap from "@/components/PaperCap";
-import { site, donateLink } from "@/content/site";
+import Link from "next/link";
+import { site } from "@/content/site";
+import { getPosts } from "@/lib/substack";
+import Hero from "@/components/Hero";
+import Copy from "@/components/Copy";
+import ValuesRow from "@/components/ValuesRow";
+import DonorCircles from "@/components/DonorCircles";
+import PostList from "@/components/PostList";
+import Experience from "@/components/Experience";
 
-const shareKit = [
-  { file: "ig-post-logo-1080.png", label: "Instagram Post · Logo", size: "1080 × 1080" },
-  { file: "ig-post-values-1080x1350.png", label: "Instagram Post · Values", size: "1080 × 1350" },
-  { file: "ig-post-donor-circles-1080x1350.png", label: "Instagram Post · Donor Circles", size: "1080 × 1350" },
-  { file: "ig-story-donate-1080x1920.png", label: "Instagram Story · Donate", size: "1080 × 1920" },
-  { file: "fb-cover-1640x624.png", label: "Facebook Cover", size: "1640 × 624" },
-  { file: "x-header-1500x500.png", label: "X / LinkedIn Header", size: "1500 × 500" },
-  { file: "profile-avatar-1080.png", label: "Profile Photo", size: "1080 × 1080" },
-  { file: "zoom-background-1920x1080.png", label: "Video Call Background", size: "1920 × 1080" },
-];
+export const revalidate = 3600;
 
-const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
-
-export default function Home() {
-  const valuesLine = site.values.join("  ·  ");
+export default async function Home() {
+  const posts = await getPosts(3);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: site.candidate,
+    jobTitle: "Candidate for Mayor",
+    address: { "@type": "PostalAddress", addressLocality: site.city, addressRegion: "OH", addressCountry: "US" },
+    sameAs: [site.newsletter.url],
+  };
 
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Hero />
 
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <a href="#top" className="header-logo" aria-label={`${site.name} — home`}>
+      <section className="section bg-paper" aria-labelledby="meet">
+        <div className="wrap">
+          <p className="label">Experience</p>
+          <h2 id="meet" className="h2">From the Park Board to Council President</h2>
+          <p className="lead mt-5 max-w-3xl">{site.about.teaser}</p>
+          <Experience />
+          <figure className="mt-12 overflow-hidden rounded-[20px] bg-white shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-primary-color.svg" alt={site.name} width={168} height={68} />
-          </a>
-          <nav aria-label="Main">
-            <ul className="nav">
-              <li><a href="#values">Values</a></li>
-              <li><a href="#about">Meet Ross</a></li>
-              <li><a href="#share">Spread the Word</a></li>
-              <li>
-                <a className="btn btn-sun btn-sm" href={site.donateUrl} target="_blank" rel="noopener">
-                  Donate
-                </a>
-              </li>
-            </ul>
-          </nav>
+            <img
+              src={site.photos.community.src}
+              alt={site.photos.community.alt}
+              width={site.photos.community.w}
+              height={site.photos.community.h}
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover sm:aspect-[2/1]"
+            />
+            <figcaption className="px-6 py-4 text-base text-slate">{site.photos.community.caption}</figcaption>
+          </figure>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/about" className="btn btn-outline-navy">More About Ross</Link>
+            <a href={site.about.recordSource.url} className="btn btn-outline-navy">Read: {site.about.recordSource.subtitle}</a>
+          </div>
         </div>
-      </header>
+      </section>
 
-      <main id="main">
-        {/* HERO */}
-        <section id="top" className="hero" aria-labelledby="hero-title">
-          <PaperCap />
-          <div className="wrap hero-inner">
-            <h1 id="hero-title" className="hero-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-sign-lockup-white.svg" alt={site.name} width={1065} height={430} />
-            </h1>
-            <p className="hero-lead">{site.hero.lead}</p>
-            <div className="hero-cta">
-              <a className="btn btn-sun" href={site.donateUrl} target="_blank" rel="noopener">
-                Chip In Today
-              </a>
-              <a className="btn btn-ghost" href="#values">
-                What Ross Stands For
-              </a>
-            </div>
-          </div>
-          <River />
-          <div className="values-band">
-            <p className="caps">{valuesLine}</p>
-          </div>
-        </section>
+      <section className="section bg-white" aria-labelledby="why">
+        <div className="wrap max-w-3xl">
+          <p className="label">For Mayor · {site.city}</p>
+          <h2 id="why" className="h2">{site.why.heading}</h2>
+          <Copy text={site.why.body} className="lead mt-6" />
+        </div>
+      </section>
 
-        {/* VALUES */}
-        <section id="values" className="section paper" aria-labelledby="values-title">
-          <div className="wrap">
-            <p className="eyebrow">Our Values</p>
-            <h2 id="values-title">Three promises to Munroe Falls</h2>
-            <ol className="values-grid">
-              {site.values.map((v, i) => (
-                <li key={v} className="value-card">
-                  <span className="value-num" aria-hidden="true">0{i + 1}</span>
-                  <h3>{v}</h3>
-                  <p>{site.valueDetails[v]}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+      <section className="section bg-paper" aria-labelledby="values-title">
+        <div className="wrap">
+          <p className="label">Our Values</p>
+          <h2 id="values-title" className="h2">{site.valuesLine}</h2>
+          <ValuesRow />
+        </div>
+      </section>
 
-        {/* ABOUT */}
-        <section id="about" className="section white" aria-labelledby="about-title">
-          <div className="wrap about">
+      <section className="section bg-navy text-white" aria-labelledby="give">
+        <div className="wrap">
+          <p className="label label-light">Donate</p>
+          <h2 id="give" className="h2">Join a donor circle</h2>
+          <p className="mt-4 max-w-2xl text-xl text-foam">{site.donate.pitch}</p>
+          <DonorCircles />
+        </div>
+      </section>
+
+      <section className="section bg-white" aria-labelledby="news">
+        <div className="wrap">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow">For Mayor · {site.city}</p>
-              <h2 id="about-title">{site.about.heading}</h2>
+              <p className="label">From the Newsletter</p>
+              <h2 id="news" className="h2">{site.newsletter.name}</h2>
+              <p className="lead mt-4 max-w-2xl">{site.newsletter.blurb}</p>
             </div>
-            <div className="about-body">
-              {site.about.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              <a className="btn btn-navy" href="#donate">Support the Campaign</a>
+            <div className="flex flex-wrap gap-3">
+              <a href={site.newsletter.subscribe} className="btn btn-navy">Subscribe</a>
+              <Link href="/news" className="btn btn-outline-navy">All Posts</Link>
             </div>
           </div>
-        </section>
+          <PostList posts={posts} compact />
+        </div>
+      </section>
 
-        {/* DONATE */}
-        <section id="donate" className="section navy" aria-labelledby="donate-title">
-          <div className="wrap">
-            <p className="eyebrow eyebrow-light">Donate</p>
-            <h2 id="donate-title">Join a donor circle</h2>
-            <p className="section-lead">
-              Every gift goes straight to yard signs, door hangers and getting the word out across town.
-              Pick a circle or give any amount.
-            </p>
-            <ul className="circles">
-              {site.donorCircles.map((c) => (
-                <li key={c.amount} className={`circle${c.note ? " circle-max" : ""}`}>
-                  {c.note && <span className="badge">{c.note}</span>}
-                  <span className="circle-amount">{usd(c.amount)}</span>
-                  <span className="circle-name">{c.name}</span>
-                  <a
-                    className="btn btn-sun btn-block"
-                    href={donateLink(c.amount)}
-                    target="_blank"
-                    rel="noopener"
-                    aria-label={`Give ${usd(c.amount)} — join the ${c.name}`}
-                  >
-                    Give {usd(c.amount)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="donate-more">
-              <div className="qr-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/actblue-donate-qr.svg" alt="QR code linking to the ActBlue donation page" width={132} height={132} />
-                <p>Scan to donate on your phone</p>
-              </div>
-              <div>
-                <p className="donate-any">Want to give a different amount?</p>
-                <a className="btn btn-outline-light" href={site.donateUrl} target="_blank" rel="noopener">
-                  Give Any Amount on ActBlue
-                </a>
-              </div>
+      <section className="section bg-paper" aria-labelledby="help">
+        <div className="wrap">
+          <p className="label">Get Involved</p>
+          <h2 id="help" className="h2">Lend a hand</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="card flex flex-col items-start border-t-[6px] border-teal">
+              <h3 className="text-2xl font-bold">Volunteer</h3>
+              <p className="mt-2 text-slate">Knock doors, drop literature, or host neighbors for a conversation with Ross.</p>
+              <Link href="/get-involved" className="btn btn-navy mt-6">Sign Up</Link>
             </div>
-          </div>
-        </section>
-
-        {/* SHARE KIT */}
-        <section id="share" className="section paper" aria-labelledby="share-title">
-          <div className="wrap">
-            <p className="eyebrow">Spread the Word</p>
-            <h2 id="share-title">Share the campaign</h2>
-            <p className="section-lead section-lead-dark">
-              Download ready-made graphics for your feed, profile or next video call. Tap any image to save it.
-            </p>
-            <ul className="share-grid">
-              {shareKit.map((s) => (
-                <li key={s.file}>
-                  <a className="share-card" href={`/share/${s.file}`} download>
-                    <span className="share-thumb">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/share/${s.file}`} alt="" loading="lazy" />
-                    </span>
-                    <span className="share-label">{s.label}</span>
-                    <span className="share-size">{s.size} · Download</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <River above="#F8F6F1" />
-        <div className="footer-body">
-          <div className="wrap footer-inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="footer-logo" src="/brand/logo-primary-reverse.svg" alt={site.name} width={220} height={90} />
-            <div className="footer-links">
-              <a className="btn btn-sun" href={site.donateUrl} target="_blank" rel="noopener">Donate</a>
-              <p className="caps footer-values">{valuesLine}</p>
+            <div className="card flex flex-col items-start border-t-[6px] border-river">
+              <h3 className="text-2xl font-bold">Get a yard sign</h3>
+              <p className="mt-2 text-slate">Show your support with a sign for any address in Munroe Falls.</p>
+              <Link href="/get-involved?type=yard-sign" className="btn btn-navy mt-6">Request a Sign</Link>
             </div>
-          </div>
-          <div className="wrap">
-            <p className="disclaimer">{site.disclaimer}</p>
           </div>
         </div>
-      </footer>
+      </section>
     </>
   );
 }

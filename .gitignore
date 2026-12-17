@@ -46,3 +46,6 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# generated brand assets (copied from /brand by scripts/sync-brand.mjs)
+/public/brand

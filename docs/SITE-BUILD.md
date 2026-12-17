@@ -216,3 +216,11 @@ Environment variables (set them in Vercel → Project → Settings → Environme
 - Domain name
 - Signup destination: email inbox, spreadsheet, or CRM
 - Election date to show on the site
+
+## 14. Addendum — Substack newsletter ("Across from Ross")
+
+Ross publishes a newsletter at `https://rossmunroefalls.substack.com` ("Across from Ross" monthly letters and "Ross's Round-Up" council meeting recaps).
+
+- `lib/substack.ts` reads the RSS feed (`/feed`) at build time and revalidates hourly (ISR). If the feed can't be reached, the site falls back to the posts pinned in `content/site.ts` and never breaks the build.
+- `/news` lists recent posts; the home page shows the latest three; `/about` features Ross's "A year (and term) in review" letter (Dec 30, 2025).
+- Posts link out to Substack; nothing is copied into the repo. A Subscribe button links to `/subscribe` on Substack.

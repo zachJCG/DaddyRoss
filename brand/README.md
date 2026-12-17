@@ -25,7 +25,7 @@ In the Express files, the white squares marked "QR CODE" are placeholders. Drop 
 | Office line | FOR MAYOR (always; never "Ward 1") |
 | Place | MUNROE FALLS (spelled with a U) |
 | Values | Equality · Transparency · Sustainability (always in this order) |
-| Donate | https://secure.actblue.com/donate/elect-ross-widenor-1 |
+| Donate | https://secure.actblue.com/donate/rossformayor |
 | Disclaimer | Paid for by Elect Ross Widenor (confirm the exact committee name before printing) |
 
 ### Donor circles
