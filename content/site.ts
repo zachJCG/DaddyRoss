@@ -77,6 +77,31 @@ export const site = {
     casual: { src: "/brand/photos/portrait-casual.jpg", w: 960, h: 958, alt: "Ross Widenor" },
   },
 
+  /** "Out in the community" gallery on the home page. Captions describe only what's in the photo. */
+  gallery: [
+    {
+      src: "/brand/photos/community-your-vote.jpg",
+      w: 1600,
+      h: 723,
+      alt: "A group of volunteers on the grass in front of a large rainbow-framed sign reading “Your Vote, Your Voice”",
+      caption: "Your vote, your voice.",
+    },
+    {
+      src: "/brand/photos/community-local-219.jpg",
+      w: 1600,
+      h: 1200,
+      alt: "Ross Widenor, wearing a council member name tag, taking a selfie with a guest at a Plumbers & Pipefitters Local 219 event",
+      caption: "At a Plumbers & Pipefitters Local 219 event.",
+    },
+    {
+      src: "/brand/photos/community-rooftop.jpg",
+      w: 1600,
+      h: 1600,
+      alt: "Ross Widenor smiling in a selfie with a friend on a sunny rooftop patio",
+      caption: "Out in the community.",
+    },
+  ],
+
   /**
    * Experience, oldest first. From Ross's discovery call and his Dec 30, 2025
    * newsletter. Don't add anything that isn't in one of those.

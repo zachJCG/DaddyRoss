@@ -79,7 +79,37 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section bg-white" aria-labelledby="why">
+      <section className="section bg-white" aria-labelledby="community">
+        <div className="wrap">
+          <p className="label">Out in the Community</p>
+          <h2 id="community" className="h2">Showing up for Munroe Falls</h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {site.gallery.map((g, i) => (
+              <figure
+                key={g.src}
+                className={`flex flex-col overflow-hidden rounded-[20px] bg-paper ${i === 0 ? "md:col-span-3" : ""}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={g.src}
+                  alt={g.alt}
+                  width={g.w}
+                  height={g.h}
+                  loading="lazy"
+                  className={`w-full object-cover ${i === 0 ? "aspect-[16/9] md:aspect-[21/9]" : "aspect-[4/3]"}`}
+                />
+                <figcaption className="px-5 py-3 text-base text-slate">{g.caption}</figcaption>
+              </figure>
+            ))}
+            <div className="flex flex-col justify-center rounded-[20px] bg-navy p-8 text-white">
+              <p className="text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-tight">Want Ross at your event or on your block?</p>
+              <a href="/get-involved?type=host" className="btn btn-outline-white mt-6 self-start">Host a Meet-and-Greet</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-paper" aria-labelledby="why">
         <div className="wrap max-w-3xl">
           <p className="label">For Mayor · {site.city}</p>
           <h2 id="why" className="h2">{site.why.heading}</h2>
@@ -87,7 +117,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section bg-paper" aria-labelledby="values-title">
+      <section className="section bg-white" aria-labelledby="values-title">
         <div className="wrap">
           <p className="label">Our Values</p>
           <h2 id="values-title" className="h2">{site.valuesLine}</h2>
