@@ -1,0 +1,19 @@
+/* Ross Widenor for Mayor — design tokens */
+:root {
+  --rw-falls-teal: #1E9E99;
+  --rw-deep-water: #0F3554;
+  --rw-river-blue: #1E6FAE;
+  --rw-seafoam: #BFE6E2;
+  --rw-paper: #F8F6F1;
+  --rw-white: #FFFFFF;
+  --rw-sun: #F4B63F;
+  --rw-slate: #4A6072;
+
+  --rw-font: "Outfit", system-ui, sans-serif;
+  --rw-weight-regular: 400;
+  --rw-weight-medium: 500;
+  --rw-weight-bold: 700;
+  --rw-tracking-caps: 0.27em;
+  --rw-tracking-name: 0.48em;
+  --rw-radius: 20px;
+}

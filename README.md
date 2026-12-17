@@ -1,12 +1,28 @@
-# Ross Widenor for Munroe Falls Mayor
+# Ross Widenor for Mayor — Campaign Site
 
-Static campaign site. No build step: open `index.html` or deploy the folder as-is (Netlify, Vercel, GitHub Pages).
+Next.js (App Router) one-page site built from the campaign brand kit. Fully static — deploys to Vercel with zero config.
 
-## Before launch
-- [ ] Add Ross's headshot as `assets/ross.jpg` and swap it into the `.about-photo` block
-- [ ] Review the bio copy in the About section
-- [ ] Connect the signup form to a form service (it currently shows a thank-you message only)
-- [ ] Confirm the exact "Paid for by" committee name
-- [ ] Point the campaign domain at the host
+## Edit the words
 
-Branding follows the campaign flyer: teal `#2c9fa3`, blue `#2b6ca8` / `#2672a8`, white rounded type (Nunito), values Equality · Transparency · Sustainability. Donations go to ActBlue: https://secure.actblue.com/donate/elect-ross-widenor-1
+All copy lives in `content/site.ts`. Colors, donor circles, values, donate link and disclaimer come from `content/brand.json` (copied from the brand kit).
+
+**Before launch:** replace the DRAFT value descriptions and the "Meet Ross" bio in `content/site.ts`, and confirm the exact "Paid for by" committee name.
+
+## Run locally
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+```
+
+## Deploy on Vercel
+
+1. Import this GitHub repo at vercel.com/new — the Next.js preset is detected automatically.
+2. Optional: set `NEXT_PUBLIC_SITE_URL` (e.g. `https://rosswidenor.com`) once a custom domain is attached, so share previews use it.
+
+## Assets
+
+- `public/brand/` — outlined SVG logos and donate QR code (do not redraw)
+- `public/share/` — downloadable social graphics and video call background
+- `app/opengraph-image.png`, `app/icon.png` — link preview image and favicon
