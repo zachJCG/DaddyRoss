@@ -102,6 +102,8 @@ export const site = {
       w: 1600,
       h: 1200,
       alt: "Ross Widenor, far right, standing with five people in a gym under a Stow-Munroe Falls Bulldogs sign",
+      /** Ross is at the far right; keep him in frame when cropped to portrait. */
+      position: "100% 40%",
     },
     /** Cropped from the community energy photo so it's just Ross (his request). */
     energy: {
