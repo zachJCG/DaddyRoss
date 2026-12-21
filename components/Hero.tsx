@@ -17,7 +17,7 @@ export default function Hero() {
   return (
     <section aria-labelledby="hero-name" className="bg-navy text-white" style={{ "--wave-h": WAVE_H } as CSSProperties}>
       <div className="relative isolate overflow-hidden bg-teal">
-        <div className="wrap grid items-end gap-6 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 lg:pt-12">
+        <div className="wrap grid items-end gap-6 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:pt-12">
           <h1
             id="hero-name"
             className="text-center font-black uppercase leading-[0.8] text-white lg:self-center lg:pb-[var(--wave-h)] lg:text-left"
@@ -26,16 +26,16 @@ export default function Hero() {
             <span className="sr-only">for Mayor of Munroe Falls</span>
           </h1>
 
-          <div className="mx-auto mt-2 w-[min(76%,19rem)] pb-[calc(var(--wave-h)*0.4)] lg:mx-0 lg:mt-0 lg:w-full lg:pb-[calc(var(--wave-h)*0.35)]">
+          <div className="mx-auto mt-2 w-[min(88%,23rem)] pb-[calc(var(--wave-h)*0.85)] lg:mx-0 lg:mt-0 lg:w-full lg:pb-[calc(var(--wave-h)*0.8)]">
             <Image
               src={photo.src}
               alt={photo.alt}
               width={photo.w}
               height={photo.h}
               preload
-              sizes="(min-width: 1024px) 384px, 288px"
+              sizes="(min-width: 1024px) 448px, 368px"
               className="aspect-square w-full rounded-t-full bg-navy/20 object-cover"
-              style={{ objectPosition: photo.position }}
+              style={{ objectPosition: "50% 100%" }}
             />
           </div>
         </div>
