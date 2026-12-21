@@ -42,7 +42,6 @@ export const site = {
   nav: [
     { href: "/about", label: "About" },
     { href: "/values", label: "Values" },
-    { href: "/news", label: "Newsletter" },
     { href: "/get-involved", label: "Get involved" },
   ],
 
@@ -66,6 +65,26 @@ export const site = {
       text: "My definition of Sustainability is making the right decisions today to make sure you’re still thriving tomorrow. With energy prices projected to continue shooting upward, I’m working to put the right tools into place to protect the City from risks in the energy market, protecting us from future costs while making sure we can continue to deliver top-tier safety and operational services.",
     },
   } as Record<string, { text: string; link?: { label: string; href: string } }>,
+
+  /**
+   * One-line versions of each value for the home page, condensed from Ross's own
+   * paragraphs above (no new claims). The full text stays on /values.
+   */
+  valueLines: {
+    Equality: "A great place to live for everyone, whatever their background.",
+    Transparency: "Council recaps in your inbox the same night.",
+    Sustainability: "Smart decisions today so we thrive tomorrow.",
+  } as Record<string, string>,
+
+  /** Home page proof points. Each one is from Ross's own copy or his Dec 30, 2025 newsletter. */
+  proof: [
+    { stat: "9 yrs", label: "Serving Munroe Falls on Park Board and Council" },
+    { stat: "2024", label: "Became Council President" },
+    { stat: "40%", label: "Emissions-cut goal for 2035, passed in 2023" },
+  ],
+
+  /** Short hero line, from Ross's "Why I'm running". */
+  promise: "Fresh, data-driven leadership for Munroe Falls.",
 
   /** Photos live in brand/photos/ and are served at /brand/photos/. */
   photos: {

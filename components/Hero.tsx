@@ -58,7 +58,10 @@ export default function Hero() {
               </span>
             </span>
           </h1>
-          <div className="mt-9 flex flex-wrap gap-3 sm:mt-11">
+          <p className="mt-7 max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-medium leading-snug text-white sm:mt-9">
+            {site.promise}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
             <DonateButton size="lg" />
             <Link href="/get-involved" className="btn btn-lg btn-primary">
               Volunteer

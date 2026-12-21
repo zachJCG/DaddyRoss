@@ -10,7 +10,7 @@ import ValuesLine from "./ValuesLine";
 const columns = [
   {
     title: "Campaign",
-    links: [{ href: "/", label: "Home" }, ...site.nav],
+    links: [{ href: "/", label: "Home" }, ...site.nav, { href: "/news", label: "Newsletter" }],
   },
   {
     title: "Support",

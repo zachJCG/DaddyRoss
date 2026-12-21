@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/content/site";
-import { formatDate } from "@/lib/substack";
 import PageHeader from "@/components/PageHeader";
 import ExternalLink from "@/components/ExternalLink";
-import { ArrowUpRight, MailIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
 
 export const metadata: Metadata = { title: "About Ross", description: `About ${site.candidate}, candidate for Mayor of ${site.city}.` };
 
 export default function About() {
-  const { councilDesk: photo, casual } = site.photos;
+  const { councilDesk: photo } = site.photos;
   const src = site.about.recordSource;
   const [firstBio, ...restBio] = site.about.bio;
   return (
@@ -78,39 +77,6 @@ export default function About() {
 
       <section className="section">
         <div className="wrap grid gap-20">
-          <a
-            href={src.url}
-            target="_blank"
-            rel="noopener"
-            className="group grid overflow-hidden rounded-3xl bg-navy text-white md:grid-cols-[minmax(0,17rem)_1fr]"
-          >
-            <Image
-              src={casual.src}
-              alt={casual.alt}
-              width={casual.w}
-              height={casual.h}
-              sizes="(min-width: 768px) 272px, 100vw"
-              className="aspect-[4/3] h-full w-full object-cover md:aspect-auto"
-              style={{ objectPosition: "50% 30%" }}
-            />
-            <span className="flex flex-col justify-center p-8 sm:p-12">
-              <span className="eyebrow eyebrow-light">
-                In his own words · {formatDate(`${src.date}T12:00:00Z`)}
-              </span>
-              <span className="mt-4 block text-[clamp(1.75rem,3.5vw,2.75rem)] font-bold leading-tight tracking-[-0.02em]">
-                {src.subtitle}
-              </span>
-              <span className="mt-4 block max-w-xl text-foam">
-                Ross looks back on his first term on Council — from the Park Board to Council President — and on what the
-                city got done in 2025.
-              </span>
-              <span className="mt-8 inline-flex items-center gap-2 font-medium">
-                Read on Substack <ArrowUpRight className="nudge-up" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </span>
-            </span>
-          </a>
-
           <div id="contact" className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
             <div className="lg:col-span-7">
               <h2 className="h2">Get in touch</h2>
