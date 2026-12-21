@@ -72,7 +72,7 @@ export const site = {
    */
   valueLines: {
     Equality: "A great place to live for everyone, whatever their background.",
-    Transparency: "Council recaps in your inbox the same night.",
+    Transparency: "Keeping you informed on what City Council decides, and why.",
     Sustainability: "Smart decisions today so we thrive tomorrow.",
   } as Record<string, string>,
 
