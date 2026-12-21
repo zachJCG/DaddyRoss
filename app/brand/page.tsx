@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { site } from "@/content/site";
-import { brandFiles, inDir, stem, humanSize, titleFromStem, trimSize, type BrandFile } from "@/lib/brandFiles";
+import {
+  brandFiles,
+  inDir,
+  stem,
+  humanSize,
+  titleFromStem,
+  trimSize,
+  type BrandFile,
+} from "@/lib/brandFiles";
 import Logo from "@/components/Logo";
 import CopyButton from "@/components/CopyButton";
 import ExternalLink from "@/components/ExternalLink";
 
 export const metadata: Metadata = {
   title: "Brand Kit",
-  description: "Logos, colors, type, print pieces, social graphics and the donate QR code for Ross Widenor for Mayor.",
-  alternates: { types: { "application/json": "/brand/brand.json", "text/markdown": "/brand/README.md" } },
+  description:
+    "Logos, colors, type, print pieces, social graphics and the donate QR code for Ross Widenor for Mayor.",
+  alternates: {
+    types: {
+      "application/json": "/brand/brand.json",
+      "text/markdown": "/brand/README.md",
+    },
+  },
 };
 
 const colorNames: Record<string, string> = {
@@ -40,7 +54,11 @@ const expressLabels: Record<string, string> = {
 
 function Dl({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} download className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-navy/15 transition-colors hover:text-teal-ink hover:ring-teal-ink">
+    <a
+      href={href}
+      download
+      className="inline-flex min-h-9 items-center rounded-full px-3 text-sm font-semibold ring-1 ring-inset ring-navy/15 transition-colors hover:text-teal-ink hover:ring-teal-ink"
+    >
       {children}
     </a>
   );
@@ -48,7 +66,7 @@ function Dl({ href, children }: { href: string; children: React.ReactNode }) {
 
 function Thumb({ f }: { f: BrandFile }) {
   return (
-    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-teal/10 p-3">
+    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-teal/10 p-2 sm:p-3">
       <Image
         src={f.url}
         alt=""
@@ -63,7 +81,10 @@ function Thumb({ f }: { f: BrandFile }) {
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black uppercase tracking-[-0.01em]">
+    <h2
+      id={id}
+      className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black uppercase tracking-[-0.01em]"
+    >
       {children}
     </h2>
   );
@@ -75,14 +96,18 @@ export default function BrandPage() {
   const logoPngs = inDir(files, "logos/png", "png");
   const printPdfs = inDir(files, "print", "pdf");
   const printPngs = inDir(files, "print", "png");
-  const social = [...inDir(files, "social", "png"), ...inDir(files, "web", "png")];
+  const social = [
+    ...inDir(files, "social", "png"),
+    ...inDir(files, "web", "png"),
+  ];
   const colors = site.brand.colors as Record<string, string>;
   const colorUse = site.brand.colorUse as Record<string, string>;
   const express = site.brand.express as Record<string, string>;
   const zip = files.find((f) => f.name.endsWith(".zip"));
 
   // PNG export for an SVG logo: same name, different folder.
-  const pngFor = (svg: string) => logoPngs.find((p) => stem(p.name) === stem(svg));
+  const pngFor = (svg: string) =>
+    logoPngs.find((p) => stem(p.name) === stem(svg));
 
   const toc = [
     ["logos", "Logos"],
@@ -99,23 +124,35 @@ export default function BrandPage() {
     <>
       <section className="pb-12 pt-14 sm:pt-20">
         <div className="wrap">
-          <Logo width={260} className="h-auto w-[240px] sm:w-[280px]" />
+          <Logo width={260} className="h-auto w-[200px] sm:w-[280px]" />
           <h1 className="h1 mt-10">Brand kit</h1>
           <p className="lead mt-5 max-w-2xl">
-            Everything you need to make campaign materials that look right — logos, colors, type, print pieces and social graphics.
+            Everything you need to make campaign materials that look right —
+            logos, colors, type, print pieces and social graphics.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/brand/ross-for-mayor-brand-kit.zip" download className="btn btn-primary">
+            <a
+              href="/brand/ross-for-mayor-brand-kit.zip"
+              download
+              className="btn btn-primary w-full sm:w-auto"
+            >
               Download Full Kit (.zip{zip ? `, ${humanSize(zip.bytes)}` : ""})
             </a>
-            <a href="/brand/README.md" className="btn btn-secondary">README</a>
-            <a href="/brand/brand.json" className="btn btn-secondary">brand.json</a>
+            <a href="/brand/README.md" className="btn btn-secondary">
+              README
+            </a>
+            <a href="/brand/brand.json" className="btn btn-secondary">
+              brand.json
+            </a>
           </div>
           <nav aria-label="Brand kit sections" className="mt-10">
-            <ul className="flex flex-wrap gap-2">
+            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {toc.map(([id, label]) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-semibold ring-1 ring-inset ring-navy/10 transition-colors hover:text-teal-ink">
+                  <a
+                    href={`#${id}`}
+                    className="block whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-inset ring-navy/10 transition-colors hover:text-teal-ink"
+                  >
                     {label}
                   </a>
                 </li>
@@ -126,23 +163,42 @@ export default function BrandPage() {
       </section>
 
       <div className="border-t border-navy/10">
-        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 py-16 sm:py-24">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 py-12 sm:gap-20 sm:py-24">
           {/* Logos */}
           <section aria-labelledby="logos">
             <H2 id="logos">Logos</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              ROSS over MAYOR | MUNROE FALLS, in Montserrat Black. Letters are outlined, so the SVGs work without the font. Minimum width 160 px on screen or 1.5 inches in print for the lockup; below that, use the badge. Never add &ldquo;Widenor,&rdquo; &ldquo;for&rdquo; or &ldquo;Elect&rdquo; to the lockup, and don&apos;t redraw, stretch or recolor it.
+              ROSS over MAYOR | MUNROE FALLS, in Montserrat Black. Letters are
+              outlined, so the SVGs work without the font. Minimum width 160 px
+              on screen or 1.5 inches in print for the lockup; below that, use
+              the badge. Never add &ldquo;Widenor,&rdquo; &ldquo;for&rdquo; or
+              &ldquo;Elect&rdquo; to the lockup, and don&apos;t redraw, stretch
+              or recolor it.
             </p>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
               {logoSvgs.map((f) => {
                 const png = pngFor(f.name);
                 return (
-                  <li key={f.path} className="flex flex-col gap-3">
-                    <div className={`flex aspect-[5/3] items-center justify-center rounded-xl p-6 ring-1 ring-navy/10 ${tileBg(f.name)}`}>
+                  <li
+                    key={f.path}
+                    className="flex min-w-0 flex-col gap-2 sm:gap-3"
+                  >
+                    <div
+                      className={`flex aspect-[5/3] items-center justify-center rounded-xl p-3 ring-1 ring-navy/10 sm:p-6 ${tileBg(f.name)}`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={f.url} alt="" width={1200} height={489} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
+                      <img
+                        src={f.url}
+                        alt=""
+                        width={1200}
+                        height={489}
+                        loading="lazy"
+                        className="max-h-full w-auto max-w-full object-contain"
+                      />
                     </div>
-                    <p className="text-base font-bold leading-snug">{titleFromStem(stem(f.name).replace(/^logo-/, ""))}</p>
+                    <p className="text-[0.9375rem] font-bold leading-snug sm:text-base">
+                      {titleFromStem(stem(f.name).replace(/^logo-/, ""))}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       <Dl href={f.url}>SVG</Dl>
                       {png && <Dl href={png.url}>PNG</Dl>}
@@ -157,16 +213,29 @@ export default function BrandPage() {
           <section aria-labelledby="colors">
             <H2 id="colors">Colors</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              Click a hex code to copy it. White on Falls Teal is 2.9:1, so it&apos;s for ROSS and big display type only; put body copy on navy or paper. Teal Ink, Paper, Slate and Sun are for the website, never signs.
+              Click a hex code to copy it. White on Falls Teal is 2.9:1, so
+              it&apos;s for ROSS and big display type only; put body copy on
+              navy or paper. Teal Ink, Paper, Slate and Sun are for the website,
+              never signs.
             </p>
-            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {Object.entries(colors).map(([key, hex]) => (
-                <li key={key} className="overflow-hidden rounded-xl ring-1 ring-navy/10">
-                  <div className="h-28" style={{ background: hex }} />
-                  <div className="flex flex-col items-start gap-2 p-4">
-                    <p className="text-lg font-bold">{colorNames[key] ?? key}</p>
-                    <p className="text-base text-slate">{colorUse[key]}</p>
-                    <CopyButton value={hex.toUpperCase()} label={`${colorNames[key] ?? key} hex`} />
+                <li
+                  key={key}
+                  className="overflow-hidden rounded-xl ring-1 ring-navy/10"
+                >
+                  <div className="h-16 sm:h-28" style={{ background: hex }} />
+                  <div className="flex flex-col items-start gap-2 p-3 sm:p-4">
+                    <p className="text-base font-bold sm:text-lg">
+                      {colorNames[key] ?? key}
+                    </p>
+                    <p className="text-sm text-slate sm:text-base">
+                      {colorUse[key]}
+                    </p>
+                    <CopyButton
+                      value={hex.toUpperCase()}
+                      label={`${colorNames[key] ?? key} hex`}
+                    />
                     <p className="text-sm text-slate">RGB {rgb(hex)}</p>
                   </div>
                 </li>
@@ -178,24 +247,44 @@ export default function BrandPage() {
           <section aria-labelledby="type">
             <H2 id="type">Type</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              Montserrat for everything — free under the SIL Open Font License on{" "}
-              <ExternalLink href="https://fonts.google.com/specimen/Montserrat" arrow={false} className="link">Google Fonts</ExternalLink> and in Adobe Fonts (kit tue7jxo). Headlines and the lockup are all caps; body copy is sentence case.
+              Montserrat for everything — free under the SIL Open Font License
+              on{" "}
+              <ExternalLink
+                href="https://fonts.google.com/specimen/Montserrat"
+                arrow={false}
+                className="link"
+              >
+                Google Fonts
+              </ExternalLink>{" "}
+              and in Adobe Fonts (kit tue7jxo). Headlines and the lockup are all
+              caps; body copy is sentence case.
             </p>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
-                <p className="text-5xl font-black uppercase leading-none">Ross</p>
+                <p className="text-5xl font-black uppercase leading-none">
+                  Ross
+                </p>
                 <p className="mt-4 font-bold">Black 900</p>
-                <p className="text-base text-slate">The name, subheads and headlines. ROSS tracks −0.01 em.</p>
+                <p className="text-base text-slate">
+                  The name, subheads and headlines. ROSS tracks −0.01 em.
+                </p>
               </div>
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
-                <p className="text-2xl font-black uppercase leading-none tracking-[0.06em]">Mayor <span className="text-teal">|</span> Munroe Falls</p>
+                <p className="text-2xl font-black uppercase leading-none tracking-[0.06em]">
+                  Mayor <span className="text-teal">|</span> Munroe Falls
+                </p>
                 <p className="mt-6 font-bold">Black 900, +0.06 em</p>
-                <p className="text-base text-slate">The subline, about 20% of the ROSS size. Bold 700 is fine for web buttons.</p>
+                <p className="text-base text-slate">
+                  The subline, about 20% of the ROSS size. Bold 700 is fine for
+                  web buttons.
+                </p>
               </div>
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl leading-snug">Body text reads easily.</p>
                 <p className="mt-4 font-bold">Regular 400</p>
-                <p className="text-base text-slate">Body text and disclaimers</p>
+                <p className="text-base text-slate">
+                  Body text and disclaimers
+                </p>
               </div>
             </div>
           </section>
@@ -203,15 +292,27 @@ export default function BrandPage() {
           {/* Print */}
           <section aria-labelledby="print">
             <H2 id="print">Print</H2>
-            <p className="mt-2 max-w-3xl text-slate">Print-ready PDFs at trim size. Ask your printer about bleed, and proof the QR code before a full run.</p>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <p className="mt-2 max-w-3xl text-slate">
+              Print-ready PDFs at trim size. Ask your printer about bleed, and
+              proof the QR code before a full run.
+            </p>
+            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
               {printPdfs.map((pdf) => {
-                const png = printPngs.find((p) => stem(p.name) === stem(pdf.name));
+                const png = printPngs.find(
+                  (p) => stem(p.name) === stem(pdf.name),
+                );
                 return (
-                  <li key={pdf.path} className="flex flex-col gap-3">
+                  <li
+                    key={pdf.path}
+                    className="flex min-w-0 flex-col gap-2 sm:gap-3"
+                  >
                     {png && <Thumb f={png} />}
-                    <p className="text-base font-bold leading-snug">{titleFromStem(stem(pdf.name))}</p>
-                    <p className="-mt-2 text-sm text-slate">{trimSize(pdf.name)}</p>
+                    <p className="text-[0.9375rem] font-bold leading-snug sm:text-base">
+                      {titleFromStem(stem(pdf.name))}
+                    </p>
+                    <p className="-mt-1 text-sm text-slate sm:-mt-2">
+                      {trimSize(pdf.name)}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       <Dl href={pdf.url}>PDF · {humanSize(pdf.bytes)}</Dl>
                       {png && <Dl href={png.url}>PNG</Dl>}
@@ -225,13 +326,22 @@ export default function BrandPage() {
           {/* Social & web */}
           <section aria-labelledby="social">
             <H2 id="social">Social &amp; Web</H2>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
               {social.map((f) => (
-                <li key={f.path} className="flex flex-col gap-3">
+                <li
+                  key={f.path}
+                  className="flex min-w-0 flex-col gap-2 sm:gap-3"
+                >
                   <Thumb f={f} />
-                  <p className="text-base font-bold leading-snug">{titleFromStem(stem(f.name))}</p>
-                  <p className="-mt-2 text-sm text-slate">{f.width} × {f.height} px</p>
-                  <div><Dl href={f.url}>PNG · {humanSize(f.bytes)}</Dl></div>
+                  <p className="text-[0.9375rem] font-bold leading-snug sm:text-base">
+                    {titleFromStem(stem(f.name))}
+                  </p>
+                  <p className="-mt-1 text-sm text-slate sm:-mt-2">
+                    {f.width} × {f.height} px
+                  </p>
+                  <div>
+                    <Dl href={f.url}>PNG · {humanSize(f.bytes)}</Dl>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -242,11 +352,23 @@ export default function BrandPage() {
             <H2 id="qr">Donate QR Code</H2>
             <div className="mt-8 flex flex-wrap items-center gap-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/qr/actblue-donate-qr.svg" alt="QR code for the ActBlue donation page" width={180} height={180} className="rounded-xl ring-1 ring-navy/10" />
+              <img
+                src="/brand/qr/actblue-donate-qr.svg"
+                alt="QR code for the ActBlue donation page"
+                width={180}
+                height={180}
+                className="size-40 rounded-xl bg-white ring-1 ring-navy/10 sm:size-[180px]"
+              />
               <div className="flex flex-col items-start gap-3">
-                <p className="max-w-md text-slate [overflow-wrap:anywhere]">Opens {site.donateUrl.replace("https://", "")}</p>
+                <p className="max-w-md text-slate [overflow-wrap:anywhere]">
+                  Opens {site.donateUrl.replace("https://", "")}
+                </p>
                 <div className="flex gap-2">
-                  {inDir(files, "qr").map((f) => <Dl key={f.path} href={f.url}>{f.ext.toUpperCase()}</Dl>)}
+                  {inDir(files, "qr").map((f) => (
+                    <Dl key={f.path} href={f.url}>
+                      {f.ext.toUpperCase()}
+                    </Dl>
+                  ))}
                 </div>
               </div>
             </div>
@@ -255,11 +377,19 @@ export default function BrandPage() {
           {/* Express */}
           <section aria-labelledby="express">
             <H2 id="express">Editable Masters</H2>
-            <p className="mt-2 max-w-3xl text-slate">The Adobe Express files the kit was built from. Text is live, and the wave is a native shape.</p>
+            <p className="mt-2 max-w-3xl text-slate">
+              The Adobe Express files the kit was built from. Text is live, and
+              the wave is a native shape.
+            </p>
             <ul className="mt-6 flex flex-wrap gap-3">
               {Object.entries(express).map(([k, url]) => (
                 <li key={k}>
-                  <ExternalLink href={url} className="btn btn-secondary h-auto min-h-12 max-w-full py-3 whitespace-normal">{expressLabels[k] ?? k} in Adobe Express</ExternalLink>
+                  <ExternalLink
+                    href={url}
+                    className="btn btn-secondary h-auto min-h-12 max-w-full py-3 whitespace-normal"
+                  >
+                    {expressLabels[k] ?? k} in Adobe Express
+                  </ExternalLink>
                 </li>
               ))}
             </ul>
@@ -268,15 +398,29 @@ export default function BrandPage() {
           {/* All files */}
           <section aria-labelledby="files">
             <H2 id="files">All Files</H2>
-            <p className="mt-2 text-slate">{files.length} files in the kit.</p>
-            <ul className="mt-6 columns-1 gap-8 text-base sm:columns-2 lg:columns-3">
-              {files.map((f) => (
-                <li key={f.path} className="break-inside-avoid py-1">
-                  <a href={f.url} className="text-teal-ink underline-offset-2 [overflow-wrap:anywhere] hover:underline">{f.path}</a>{" "}
-                  <span className="text-sm text-slate">{humanSize(f.bytes)}</span>
-                </li>
-              ))}
-            </ul>
+            <details className="group mt-4">
+              <summary className="btn btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">
+                  Show all {files.length} files
+                </span>
+                <span className="hidden group-open:inline">Hide file list</span>
+              </summary>
+              <ul className="mt-6 columns-1 gap-8 text-base sm:columns-2 lg:columns-3">
+                {files.map((f) => (
+                  <li key={f.path} className="break-inside-avoid py-1">
+                    <a
+                      href={f.url}
+                      className="text-teal-ink underline-offset-2 [overflow-wrap:anywhere] hover:underline"
+                    >
+                      {f.path}
+                    </a>{" "}
+                    <span className="text-sm text-slate">
+                      {humanSize(f.bytes)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </section>
         </div>
       </div>
