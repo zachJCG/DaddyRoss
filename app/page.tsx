@@ -80,7 +80,7 @@ export default function Home() {
 
       {/* Out in the community: photos only. */}
       <section aria-label="Ross in the community" className="pb-20 sm:pb-24 lg:pb-28">
-        <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-8 lg:mx-auto lg:max-w-[76rem] lg:px-10">
+        <ul tabIndex={0} aria-label="Photos of Ross in the community" className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-8 lg:mx-auto lg:max-w-[76rem] lg:px-10">
           {strip.map((g) => (
             <li key={g.src} className="w-[72%] shrink-0 snap-center sm:w-auto">
               <Image
