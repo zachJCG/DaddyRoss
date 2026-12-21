@@ -129,7 +129,7 @@ export default function Home() {
             className="group flex flex-col justify-between gap-12 rounded-3xl bg-white p-8 ring-1 ring-navy/10 sm:p-10"
           >
             <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
-              Council recaps, the same night.
+              Stay in the loop on City Council.
             </span>
             <span className="inline-flex items-center gap-2 font-medium text-river">
               Subscribe to {site.newsletter.name} <ArrowRight className="nudge" />
