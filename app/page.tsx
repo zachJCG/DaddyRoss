@@ -115,7 +115,7 @@ export default function Home() {
           <h2 id="join" className="sr-only">
             Join the campaign
           </h2>
-          <Link href="/get-involved" className="group flex flex-col justify-between gap-12 rounded-3xl bg-teal p-8 text-white sm:p-10">
+          <Link href="/get-involved" className="group flex flex-col justify-between gap-12 rounded-3xl bg-navy p-8 text-white sm:p-10">
             <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
               Volunteer, get a yard sign, or host Ross.
             </span>
