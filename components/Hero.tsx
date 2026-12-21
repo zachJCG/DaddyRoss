@@ -3,87 +3,59 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import DonateButton from "./DonateButton";
-import RiverBand from "./RiverBand";
+import WaveBand from "./WaveBand";
 
-const RIVER_H = "clamp(88px, 11vw, 168px)";
+const WAVE_H = "clamp(72px, 10vw, 150px)";
 
 /**
- * The yard sign, rebuilt as live HTML (spec 5.2): the city strip, the name
- * lockup on teal, and the river. Ross's photo sits in the river; the navy band
- * with the values line follows on the page.
+ * The approved yard sign as live HTML: white ROSS on Falls Teal, the High Water
+ * wave, then MAYOR | MUNROE FALLS on navy. Ross's photo stands in the wave.
+ * Body text stays on navy, never on teal (white on teal is 2.9:1).
  */
 export default function Hero() {
   const photo = site.photos.headshot;
   return (
-    <section
-      aria-labelledby="hero-name"
-      className="relative isolate overflow-hidden bg-teal"
-      style={{ "--river-h": RIVER_H } as CSSProperties}
-    >
-      <div className="relative">
-        <svg
-          viewBox="0 0 1000 70"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="block h-[clamp(52px,6.5vw,92px)] w-full"
-        >
-          <path d="M0 0 H1000 V40 C 804 79 565 14 326 40 C 174 56 65 66 0 50 Z" fill="var(--color-paper)" />
-        </svg>
-        <p className="wrap absolute inset-x-0 top-[clamp(8px,1.3vw,18px)] text-[clamp(0.75rem,1.5vw,1.125rem)] font-medium uppercase leading-none tracking-[0.3em] text-navy">
-          {site.city}
-        </p>
-      </div>
-
-      <div className="wrap grid gap-10 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-16 lg:pt-6">
-        <div className="lg:self-center lg:pb-[calc(var(--river-h)+1rem)]">
-          <h1 id="hero-name" className="text-white [--F:clamp(4rem,17vw,7.5rem)] lg:[--F:clamp(5rem,8.5vw,8.5rem)]">
-            <span className="inline-flex flex-col">
-              <span
-                className="block font-medium uppercase leading-none text-foam"
-                style={{ fontSize: "calc(var(--F) * 0.274)", letterSpacing: "0.48em", marginLeft: "calc(var(--F) * 0.06)" }}
-              >
-                Ross
-              </span>
-              <span
-                className="mt-[calc(var(--F)*0.06)] block font-bold uppercase leading-none"
-                style={{ fontSize: "var(--F)", letterSpacing: "-0.006em" }}
-              >
-                Widenor
-              </span>
-              <span
-                className="mt-[calc(var(--F)*0.12)] block self-end font-medium uppercase leading-none"
-                style={{ fontSize: "calc(var(--F) * 0.25)", letterSpacing: "0.38em", marginRight: "-0.38em" }}
-              >
-                For Mayor
-              </span>
-            </span>
+    <section aria-labelledby="hero-name" className="bg-navy text-white" style={{ "--wave-h": WAVE_H } as CSSProperties}>
+      <div className="relative isolate overflow-hidden bg-teal">
+        <div className="wrap grid items-end gap-6 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 lg:pt-12">
+          <h1
+            id="hero-name"
+            className="pb-[calc(var(--wave-h)*0.55)] font-black uppercase leading-[0.8] text-white lg:self-center lg:pb-[var(--wave-h)]"
+          >
+            <span className="block text-[clamp(5rem,26vw,12rem)] tracking-[-0.01em]">Ross</span>
+            <span className="sr-only">for Mayor of Munroe Falls</span>
           </h1>
-          <p className="mt-7 max-w-md text-[clamp(1.1875rem,1.8vw,1.375rem)] font-bold leading-snug text-white sm:mt-9">
-            {site.promise}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <DonateButton size="lg" />
-            <Link href="/get-involved" className="btn btn-lg btn-primary">
-              Volunteer
-            </Link>
+
+          <div className="mx-auto -mt-2 w-[min(70%,18rem)] lg:mx-0 lg:mt-0 lg:w-full">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.w}
+              height={photo.h}
+              preload
+              sizes="(min-width: 1024px) 384px, 288px"
+              className="aspect-[4/5] w-full rounded-t-full bg-navy/20 object-cover"
+              style={{ objectPosition: photo.position }}
+            />
           </div>
         </div>
-
-        <div className="mx-auto w-[min(78%,20rem)] self-end lg:mx-0 lg:w-full">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.w}
-            height={photo.h}
-            preload
-            sizes="(min-width: 1024px) 400px, 320px"
-            className="aspect-[4/5] w-full rounded-t-full bg-foam object-cover"
-            style={{ objectPosition: photo.position }}
-          />
-        </div>
+        <WaveBand height={WAVE_H} className="absolute inset-x-0 bottom-0 z-10" />
       </div>
 
-      <RiverBand height={RIVER_H} className="absolute inset-x-0 bottom-0 z-10" />
+      <div className="wrap pb-4 pt-6 sm:pt-8">
+        <p className="text-[clamp(1.125rem,5.2vw,2.4rem)] font-black uppercase leading-none tracking-[0.06em] text-white">
+          Mayor <span className="text-mist">|</span> Munroe Falls
+        </p>
+        <p className="mt-6 max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-semibold leading-snug text-white">
+          {site.promise}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <DonateButton size="lg" />
+          <Link href="/get-involved" className="btn btn-lg btn-outline-light">
+            Volunteer
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

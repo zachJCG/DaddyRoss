@@ -1,23 +1,26 @@
-const {chromium}=require('playwright');const fs=require('fs');
-const OUT=process.argv[2]||'/home/claude/kit2/review';const MODE=process.argv[3]||'review';
-const pieces=JSON.parse(fs.readFileSync('/home/claude/kit2/pieces.json'));
-let html=fs.readFileSync('/home/claude/kit2/kit.html','utf8');
-const ff=[400,500,700].map(w=>`@font-face{font-family:'outfit';src:url('file:///home/claude/fonts/Outfit-${w}.ttf');font-weight:${w};}`).join('');
-html=html.replace(/<link[^>]*typekit[^>]*>/,`<style>${ff}</style>`);
-fs.writeFileSync('/tmp/kit_local.html',html);
-(async()=>{const b=await chromium.launch();fs.mkdirSync(OUT,{recursive:true});
-for(const p of pieces){
-  let scale=1;
-  if(MODE==='final'){ if(p.inches) scale=p.inches[0]*150/p.w; else if(p.group==='logo') scale=2; }
-  const pg=await b.newPage({viewport:{width:Math.max(p.w,800),height:Math.max(p.h,600)},deviceScaleFactor:scale});
-  await pg.goto('file:///tmp/kit_local.html');await pg.evaluate(()=>document.fonts.ready);
-  const sub=MODE==='final'?(p.group==='print'?'print':p.group==='logo'?'logos/png':p.group):'';
-  fs.mkdirSync(`${OUT}/${sub}`,{recursive:true});
-  await pg.locator(`[id="${p.name}"]`).screenshot({path:`${OUT}/${sub}/${p.name}.png`});
-  if(MODE==='final'&&p.inches){
-    const W=p.inches[0]*96,H=p.inches[1]*96,k=W/p.w;
-    await pg.evaluate(([id,k])=>{const el=document.getElementById(id);document.body.innerHTML='';document.body.style.background='none';el.style.margin='0';el.style.zoom=k;document.body.appendChild(el);},[p.name,k]);
-    await pg.pdf({path:`${OUT}/${sub}/${p.name}.pdf`,width:`${p.inches[0]}in`,height:`${p.inches[1]}in`,printBackground:true,pageRanges:'1'});
+const { chromium } = require('playwright'); const fs = require('fs');
+const OUT = process.env.OUT || require('path').join(__dirname, 'out');
+(async () => {
+  const man = JSON.parse(fs.readFileSync(`${OUT}/manifest.json`));
+  const b = await chromium.launch();
+  for (const d of ['png', 'pdf', 'preview']) fs.mkdirSync(`${OUT}/${d}`, { recursive: true });
+  for (const a of man) {
+    const logo = a.group === 'logos';
+    const scale = a.inches ? Math.min(6, (a.inches[0] * 300) / a.w) : (logo ? 2 : (a.name === 'icon-512' ? 1 : 1));
+    const p = await b.newPage({ viewport: { width: a.w, height: a.h }, deviceScaleFactor: scale });
+    const svg = fs.readFileSync(`${OUT}/svg/${a.name}.svg`, 'utf8');
+    await p.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
+    await p.screenshot({ path: `${OUT}/png/${a.name}.png`, omitBackground: true, clip: { x: 0, y: 0, width: a.w, height: a.h } });
+    if (a.inches) {
+      await p.setContent(`<html><head><style>@page{size:${a.inches[0]}in ${a.inches[1]}in;margin:0}body{margin:0}svg{width:${a.inches[0]}in;height:${a.inches[1]}in;display:block}</style></head><body>${svg}</body></html>`);
+      await p.pdf({ path: `${OUT}/pdf/${a.name}.pdf`, width: `${a.inches[0]}in`, height: `${a.inches[1]}in`, printBackground: true });
+    }
+    if (logo) { // also a version on its backdrop, for previews
+      const pv = fs.readFileSync(`${OUT}/svg/${a.name}.preview.svg`, 'utf8');
+      await p.setContent(`<html><body style="margin:0">${pv}</body></html>`);
+      await p.screenshot({ path: `${OUT}/preview/${a.name}.png`, clip: { x: 0, y: 0, width: a.w, height: a.h } });
+    }
+    await p.close();
   }
-  await pg.close();}
-await b.close();})();
+  await b.close();
+})();

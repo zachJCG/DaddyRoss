@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import DonorCircles from "@/components/DonorCircles";
 import Copy from "@/components/Copy";
 
-export const metadata: Metadata = { title: "Donate", description: `Donate to ${site.name} through ActBlue.` };
+export const metadata: Metadata = { title: "Donate", description: `Donate to ${site.candidate} for Mayor through ActBlue.` };
 
 export default function Donate() {
   return (
@@ -18,7 +18,7 @@ export default function Donate() {
           <div className="mt-12">
             <DonorCircles />
           </div>
-          <p className="mt-6 text-sm text-foam">Contributions are processed securely by ActBlue, in a new tab.</p>
+          <p className="mt-6 text-sm text-mist">Contributions are processed securely by ActBlue, in a new tab.</p>
 
           {/* On a computer, the QR code hands the gift off to a phone. Phones skip it. */}
           <div className="mt-16 hidden items-center gap-8 border-t border-white/10 pt-12 md:flex">
@@ -32,7 +32,7 @@ export default function Donate() {
             />
             <div>
               <p className="text-xl font-bold">Rather give from your phone?</p>
-              <p className="mt-1 max-w-md text-foam">Point your camera at the code to open the same secure ActBlue form.</p>
+              <p className="mt-1 max-w-md text-mist">Point your camera at the code to open the same secure ActBlue form.</p>
             </div>
           </div>
         </div>

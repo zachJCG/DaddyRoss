@@ -1,349 +1,175 @@
-"""Ross Widenor for Mayor: full graphics kit as one multi-page HTML (live text, Adobe Fonts Outfit).
-The same HTML is exported to Adobe Express and rendered locally to PNG/PDF."""
-import json, re, sys
-sys.path.insert(0, '/home/claude/kitsrc')
-from textpath import measure
+#!/usr/bin/env python3
+"""Ross for Mayor rebrand kit (High Water, final). One scene description per asset, rendered two ways:
+  svg  - outlined type (Montserrat shaped with HarfBuzz), for the zip / print / web
+  html - live text for Adobe Express (same positions)
+Usage: python3 kit.py   -> out/svg/*.svg, out/express-*.html, out/manifest.json
+"""
+import json, math, os
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 
-NAVY, TEAL, RIVER, FOAM, PAPER, WHITE, SLATE = '#0F3554', '#1E9E99', '#1E6FAE', '#BFE6E2', '#F8F6F1', '#FFFFFF', '#4A6072'
-SUN = '#F4B63F'
-PAID = 'Paid for by Elect Ross Widenor'
-DONATE_URL = 'secure.actblue.com/donate/elect-ross-widenor-1'
-QR = open('/home/claude/kit2/qr.svg').read()
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'out')
 
-def mw(text, w, size, track_em):
-    return measure(text, {400: 'Outfit-400', 500: 'Outfit-500', 700: 'Outfit-700'}[w], size, track_em)
+# ---------- brand tokens (sampled from Zach's approved page 7)
+TEAL, NAVY, WHITE, MIST = '#00A8BA', '#001842', '#FFFFFF', '#5EADB5'
+DISC = 'PAID FOR BY ELECT ROSS WIDENOR'
+LOCK = 'MAYOR | MUNROE FALLS'
+TR_LOCK = 0.06   # lockup tracking (em)
+TR_ROSS = -0.01
+BASE = 0.8585    # Montserrat: baseline offset from top of a line-height:1 box, in em
+CAP = 0.70
 
-def T(x, y, text, size, w=500, color=WHITE, track=0.0, align='left', width=None, lh=1.0, extra=''):
-    """Absolutely placed text. track in em. For align center/right give width (box from x)."""
-    ls = f'letter-spacing:{track*size:.1f}px;' if track else ''
-    box = ''
-    if align != 'left':
-        box = f'width:{width:.0f}px;text-align:{align};'
-        if track and align == 'center':
-            # CSS adds trailing tracking after last glyph; pad left to recentre
-            box += f'padding-left:{track*size:.1f}px;'
-    return (f'<div class="t" style="left:{x:.0f}px;top:{y:.0f}px;{box}font-size:{size:.0f}px;font-weight:{w};'
-            f'line-height:{lh};{ls}color:{color};{extra}">{text}</div>')
+# ---------- fonts
+class Face:
+    def __init__(self, path):
+        self.tt = TTFont(path)
+        self.gs = self.tt.getGlyphSet()
+        self.order = self.tt.getGlyphOrder()
+        blob = hb.Blob.from_file_path(path)
+        self.hbf = hb.Font(hb.Face(blob))
+        self.upm = self.tt['head'].unitsPerEm
+    def shape(self, text):
+        buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties()
+        hb.shape(self.hbf, buf, {'kern': True, 'liga': False})
+        return [(self.order[i.codepoint], p.x_advance, p.x_offset, p.y_offset) for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+    def width(self, text, size, tr):
+        g = self.shape(text); s = size / self.upm
+        return sum(a for _, a, _, _ in g) * s + tr * size * (len(g) - 1)
+F = {900: Face(os.path.join(HERE, 'fonts/Montserrat-900.ttf')), 400: Face(os.path.join(HERE, 'fonts/Montserrat-400.ttf'))}
 
-def R(x, y, w, h, fill, r=0, extra=''):
-    rr = f'border-radius:{r:.0f}px;' if r else ''
-    return f'<div class="a" style="left:{x:.0f}px;top:{y:.0f}px;width:{w:.0f}px;height:{h:.0f}px;background:{fill};{rr}{extra}"></div>'
+# ---------- scene primitives
+def wave(x0, x1, y, amp, wl, phase=0, step=40):
+    n = max(2, math.ceil(abs(x1 - x0) / step))
+    return [(x0 + (x1 - x0) * i / n, y + amp * math.sin(2 * math.pi * (x0 + (x1 - x0) * i / n) / wl + phase)) for i in range(n + 1)]
+def P(pts): return ' '.join(f'{x:.0f},{y:.0f}' for x, y in pts)
+def band(w, h, top, amp, wl, gap):
+    """High Water: white wave over a navy base. Returns svg inner markup."""
+    a = wave(-20, w + 20, top, amp, wl, 0); b = wave(-20, w + 20, top + gap, amp, wl, 1.3)
+    return (f'<path d="M-20,{h} L{P(a)} L{w + 20},{h} Z" fill="{WHITE}"/>'
+            f'<path d="M-20,{h} L{P(b)} L{w + 20},{h} Z" fill="{NAVY}"/>')
+def T(text, wt, color, size=None, fitw=None, fith=None, cx=None, x=None, rx=None, by=None, cy=None, ty=None, tr=0.0, pipe=None):
+    f = F[wt]
+    if size is None:
+        size = fitw / f.width(text, 1, tr)
+        if fith: size = min(size, fith / CAP)
+    w = f.width(text, size, tr)
+    left = x if x is not None else (cx - w / 2 if cx is not None else rx - w)
+    base = by if by is not None else (cy + CAP * size / 2 if cy is not None else ty + CAP * size)
+    return dict(t='text', text=text, wt=wt, color=color, size=size, left=left, base=base, w=w, tr=tr, pipe=pipe)
+def BG(c): return dict(t='bg', c=c)
+def SV(inner): return dict(t='svg', inner=inner)
 
-def waves(w, h, y, amp, sw, gap, colors, fill=None):
-    """River band: three flowing strokes across the full width at baseline y, optional fill below."""
-    def d(Y):
-        return (f'M0 {Y:.1f} C {w*.283:.1f} {Y-amp:.1f} {w*.543:.1f} {Y-amp:.1f} {w*.717:.1f} {Y:.1f} '
-                f'C {w*.848:.1f} {Y+amp*.74:.1f} {w*.946:.1f} {Y+amp:.1f} {w} {Y+amp*.61:.1f}')
-    s = f'<svg class="a" style="left:0;top:0" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-    if fill:
-        s += f'<path d="{d(y+gap*1.3)} V{h} H0 Z" fill="{fill}"/>'
-    for i, c in enumerate(colors):
-        s += f'<path d="{d(y - i*gap)}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" stroke-linecap="round"/>'
-    return s + '</svg>'
+def ross(color, **k): return T('ROSS', 900, color, tr=TR_ROSS, **k)
+def lock(color, pipe=MIST, **k): return T(LOCK, 900, color, tr=TR_LOCK, pipe=pipe, **k)
+def disc(color, w, by, size=None): return T(DISC, 400, color, size=size or w * 0.0142, cx=w / 2, by=by, tr=0.04)
 
-def sign_wordmark(x, y, F, ross=FOAM, wid=WHITE, mayor=WHITE):
-    """Stacked sign lockup: ROSS / WIDENOR / FOR MAYOR (right aligned). Returns (html, width, height)."""
-    W = mw('WIDENOR', 700, F, -0.006)
-    fm = 0.25 * F
-    fmw = mw('FOR MAYOR', 500, fm, 0.38)
-    h = T(x + F*0.06, y, 'ROSS', 0.274*F, 500, ross, 0.48)
-    h += T(x, y + 0.33*F, 'WIDENOR', F, 700, wid, -0.006)
-    h += T(x + W - fmw, y + 1.40*F, 'FOR MAYOR', fm, 500, mayor, 0.38)
-    return h, W, 1.40*F + fm
+def stacked(w, cx, top, width, c1, c2, pipe=MIST, gap=0.30):
+    """ROSS over MAYOR | MUNROE FALLS, both set to the same width. Returns (elems, bottom)."""
+    r = ross(c1, fitw=width, cx=cx, ty=top)
+    l = lock(c2, pipe, fitw=width, cx=cx, ty=r['base'] + CAP * r['size'] * gap)
+    return [r, l], l['base']
 
-def logo(x, y, F, dark=False):
-    """Primary horizontal logo (as approved): ROSS / WIDENOR / rule / FOR MAYOR · MUNROE FALLS. F = WIDENOR size."""
-    ross, wid, tag = (FOAM, WHITE, FOAM) if dark else (RIVER, NAVY, TEAL)
-    W = mw('WIDENOR', 700, F, 0)
-    ts = F * 30/118
-    tag_txt = 'FOR MAYOR · MUNROE FALLS'
-    # tagline tracking chosen so it spans the wordmark width
-    tw0 = mw(tag_txt, 500, ts, 0)
-    tr = max(0.08, (W - F*0.05 - tw0) / ts / (len(tag_txt)-1))
-    h = T(x + F*0.05, y, 'ROSS', F*34/118, 500, ross, 0.47)
-    h += T(x, y + F*0.305, 'WIDENOR', F, 700, wid)
-    h += R(x + F*0.05, y + F*1.30, W - F*0.05, max(2, F*4/118), TEAL, F*2/118)
-    h += T(x + F*0.05, y + F*1.43, tag_txt, ts, 500, tag, tr)
-    return h, W, F*1.43 + ts
+# ---------- assets
+A = []   # (group, name, w, h, physical(in) or None, elems, note)
+def add(group, name, w, h, elems, inches=None, note=''): A.append(dict(group=group, name=name, w=w, h=h, inches=inches, elems=elems, note=note))
 
-def qr(x, y, size, pad_ratio=0.08, bg=WHITE, r=0):
-    pad = size*pad_ratio
-    inner = size - 2*pad
-    svg = QR.replace('width="330" height="330"', f'width="{inner:.0f}" height="{inner:.0f}" viewBox="0 0 330 330"')
-    svg = svg.replace('<svg ', f'<svg class="a" style="left:{pad:.0f}px;top:{pad:.0f}px" ', 1)
-    return f'<div class="a" style="left:{x:.0f}px;top:{y:.0f}px;width:{size:.0f}px;height:{size:.0f}px;background:{bg};border-radius:{r:.0f}px">{svg}</div>'
-
-def values(x, y, size, color, width, sep='  ·  '):
-    return T(x, y, f'EQUALITY{sep}TRANSPARENCY{sep}SUSTAINABILITY', size, 500, color, 0.27, 'center', width)
-
-PIECES = []
-def piece(name, group, w, h, body, bg, inches=None, label=''):
-    PIECES.append(dict(name=name, group=group, w=w, h=h, inches=inches, label=label,
-                       html=f'<section class="slide" id="{name}" data-canvas-width="{w}" data-canvas-height="{h}" style="width:{w}px;height:{h}px;background:{bg}">{body}</section>'))
-
-# ---------------------------------------------------------------- PRINT
-def yard_sign(w, h, theme):
-    k = w / 920
-    teal = theme == 'teal'
-    bg = TEAL if teal else NAVY
-    cap = PAPER if teal else TEAL
-    band = NAVY if teal else TEAL
-    s = f'<svg class="a" style="left:0;top:0" width="{w}" height="{h}" viewBox="0 0 920 690" preserveAspectRatio="none">'
-    s += f'<path d="M0 0 H920 V96 C 740 132 520 74 300 98 C 160 112 60 120 0 106 Z" fill="{cap}"/>'
-    s += f'<path d="M0 520 C 260 474 500 474 660 520 C 780 554 870 566 920 548 V690 H0 Z" fill="{band}"/>'
-    lines = [WHITE, FOAM, RIVER] if teal else [WHITE, FOAM, TEAL]
-    for i, c in enumerate(lines):
-        o = 20 + 16*i
-        s += (f'<path d="M0 {520-o} C 260 {474-o} 500 {474-o} 660 {520-o} C 780 {554-o} 870 {566-o} 920 {548-o}" '
-              f'fill="none" stroke="{c}" stroke-width="8" stroke-linecap="round"/>')
-    s += '</svg>'
-    s += T(60*k, 42*k, 'MUNROE FALLS', 26*k, 500, NAVY if teal else WHITE, 0.27)
-    wm, W, _ = sign_wordmark(52*k, 150*k, 168*k, FOAM, WHITE, WHITE)
-    s += wm
-    s += values(0, 600*k, 26*k, WHITE, w)
-    s += T(0, 652*k, PAID, 13*k, 400, FOAM if teal else WHITE, 0.04, 'center', w)
-    return s, bg
-
-for theme in ('teal', 'navy'):
-    b, bg = yard_sign(1440, 1080, theme)
-    piece(f'yard-sign-24x18-{theme}', 'print', 1440, 1080, b, bg, (24, 18), f'Yard sign 24×18 ({theme})')
-
+# Yard sign 24x18 = page 7
+def sign(w=1200, h=900):
+    return [BG(TEAL), ross(WHITE, fitw=1100 * w / 1200, cx=w / 2, by=438 * h / 900),
+            SV(band(w, h, 560 * h / 900, 22 * h / 900, 900 * w / 1200, 34 * h / 900)),
+            lock(WHITE, fitw=1110 * w / 1200, cx=w / 2, by=768 * h / 900),
+            disc(WHITE, w, 878 * h / 900, 19 * w / 1200)]
+add('print', 'yard-sign-24x18', 1200, 900, sign(), (24, 18), 'Approved master (page 7).')
+add('print', 'palm-card-6x4-front', 1200, 800, sign(1200, 800), (6, 4))
 # Banner 6x3 ft
-def banner():
-    w, h = 2880, 1440
-    s = R(0, 0, w, 150, PAPER)
-    s += waves(w, h, 1130, 80, 26, 46, [WHITE, FOAM, RIVER], NAVY)
-    s += T(120, 50, 'MUNROE FALLS', 52, 500, NAVY, 0.27)
-    wm, W, H = sign_wordmark(140, 230, 440, FOAM, WHITE, WHITE)
-    s += wm
-    s += values(0, 1270, 64, WHITE, w)
-    s += T(0, 1370, PAID, 30, 400, FOAM, 0.04, 'center', w)
-    s += qr(2400, 300, 360, r=24)
-    s += T(2400, 690, 'DONATE', 46, 700, WHITE, 0.3, 'center', 360)
-    return s
-piece('banner-6x3ft', 'print', 2880, 1440, banner(), TEAL, (72, 36), 'Vinyl banner 6×3 ft')
+add('print', 'banner-6x3ft', 1200, 600, [BG(TEAL), ross(WHITE, fitw=900, cx=600, by=300),
+    SV(band(1200, 600, 368, 16, 900, 26)), lock(WHITE, fitw=900, cx=600, by=500), disc(WHITE, 1200, 580, 11)], (72, 36))
+# Button 2.25in (circle trim, full square art for bleed)
+add('print', 'button-2.25in', 1000, 1000, [BG(TEAL), ross(WHITE, fitw=700, cx=500, by=560),
+    SV(band(1000, 1000, 640, 20, 760, 34)), lock(WHITE, fitw=420, cx=500, by=790)], (2.25, 2.25), 'Circle trim. Keep text inside the center 1.75 in.')
 
-# Door hanger 4.25x11
-def door_hanger():
-    w, h = 850, 2200
-    s = R(0, 0, w, h*0.56, TEAL)
-    s += f'<div class="a" style="left:{w/2-80:.0f}px;top:90px;width:160px;height:160px;border-radius:80px;background:{PAPER}"></div>'
-    s += T(0, 520, 'MUNROE FALLS', 30, 500, FOAM, 0.3, 'center', w)
-    wm, W, H = sign_wordmark((w - mw('WIDENOR', 700, 150, -0.006))/2, 620, 150)
-    s += wm
-    s += waves(w, h, 1150, 40, 12, 22, [WHITE, FOAM, RIVER], NAVY)
-    s += R(0, 1232, w, h-1232, NAVY)
-    vy = 1330
-    for v in ('EQUALITY', 'TRANSPARENCY', 'SUSTAINABILITY'):
-        s += T(0, vy, v, 56, 700, WHITE, 0.12, 'center', w)
-        vy += 110
-    s += R(w/2 - 60, 1680, 120, 4, TEAL, 2)
-    s += qr(w/2 - 150, 1730, 300, r=18)
-    s += T(0, 2060, 'SCAN TO DONATE', 30, 700, FOAM, 0.3, 'center', w)
-    s += T(0, 2130, PAID, 22, 400, FOAM, 0.04, 'center', w)
-    return s
-piece('door-hanger-4.25x11', 'print', 850, 2200, door_hanger(), NAVY, (4.25, 11), 'Door hanger 4.25×11')
+# Social / web
+def centered(w, h, rw, rby, band_top, amp, wl, gap, lw, lby):
+    return [BG(TEAL), ross(WHITE, fitw=rw, cx=w / 2, by=rby), SV(band(w, h, band_top, amp, wl, gap)), lock(WHITE, fitw=lw, cx=w / 2, by=lby)]
+add('social', 'profile-avatar-1080', 1080, 1080, [BG(TEAL), ross(WHITE, fitw=860, cx=540, by=600),
+    SV(band(1080, 1080, 820, 22, 800, 36))], note='Crops to a circle on most platforms.')
+add('social', 'x-header-1500x500', 1500, 500, centered(1500, 500, 640, 250, 330, 10, 900, 22, 640, 440))
+add('social', 'fb-cover-1640x624', 1640, 624, centered(1640, 624, 700, 300, 400, 12, 1000, 26, 700, 548))
+add('social', 'ig-post-1080', 1080, 1080, centered(1080, 1080, 880, 500, 620, 20, 900, 32, 880, 860))
+add('social', 'ig-story-1080x1920', 1080, 1920, centered(1080, 1920, 880, 900, 1080, 26, 900, 40, 880, 1440))
+add('web', 'og-image-1200x630', 1200, 630, centered(1200, 630, 900, 300, 390, 14, 900, 24, 900, 545))
+add('web', 'email-header-1200x400', 1200, 400, centered(1200, 400, 620, 190, 250, 10, 900, 20, 620, 350))
+add('web', 'zoom-background-1920x1080', 1920, 1080, [BG(TEAL), ross(WHITE, fitw=420, x=90, by=200),
+    lock(WHITE, fitw=420, x=90, by=255), SV(band(1920, 1080, 940, 16, 1400, 30))])
+add('web', 'icon-512', 512, 512, [BG(TEAL), T('R', 900, WHITE, size=400, cx=256, by=330),
+    SV(band(512, 512, 380, 10, 512, 20))], note='Favicon / app icon.')
 
-# Flyer 8.5x11
-def flyer():
-    w, h = 1275, 1650
-    s = R(0, 0, w, 900, TEAL)
-    s += T(90, 80, 'MUNROE FALLS', 30, 500, FOAM, 0.3)
-    wm, W, H = sign_wordmark(84, 260, 220)
-    s += wm
-    s += waves(w, h, 820, 60, 14, 26, [WHITE, FOAM, RIVER], PAPER)
-    cx = [90, 470, 850]
-    for i, (v, c) in enumerate([('EQUALITY', TEAL), ('TRANSPARENCY', RIVER), ('SUSTAINABILITY', NAVY)]):
-        s += R(cx[i], 1010, 335, 8, c, 4)
-        s += T(cx[i], 1040, v, 34, 700, NAVY, 0.08)
-        s += T(cx[i], 1100, 'Add a short line on<br>what this means for<br>Munroe Falls.', 28, 400, SLATE, 0, lh=1.35)
-    s += R(0, 1330, w, 320, NAVY)
-    s += qr(90, 1375, 230, r=14)
-    s += T(370, 1395, 'Chip in to the campaign', 46, 700, WHITE)
-    s += T(370, 1465, DONATE_URL, 26, 400, FOAM)
-    s += T(370, 1540, PAID, 22, 400, FOAM, 0.04)
-    return s
-piece('flyer-8.5x11', 'print', 1275, 1650, flyer(), PAPER, (8.5, 11), 'Flyer 8.5×11')
+# Logos (transparent in svg; Express shows them on a backdrop)
+def lockup_asset(name, c1, c2, pipe, bg):
+    els, bottom = stacked(1200, 600, 40, 1120, c1, c2, pipe)
+    h = math.ceil(bottom + 40)
+    add('logos', name, 1200, h, [dict(t='bg', c=bg, preview_only=True)] + els)
+lockup_asset('logo-lockup-white', WHITE, WHITE, MIST, TEAL)
+lockup_asset('logo-lockup-navy', NAVY, NAVY, TEAL, WHITE)
+lockup_asset('logo-lockup-teal', TEAL, NAVY, TEAL, WHITE)
+for nm, c, bg in (('wordmark-ross-white', WHITE, TEAL), ('wordmark-ross-navy', NAVY, WHITE), ('wordmark-ross-teal', TEAL, WHITE)):
+    r = ross(c, fitw=1120, cx=600, ty=40)
+    add('logos', nm, 1200, math.ceil(r['base'] + 40), [dict(t='bg', c=bg, preview_only=True), r])
+add('logos', 'logo-badge', 1080, 1080, A[[a['name'] for a in A].index('profile-avatar-1080')]['elems'], note='The High Water badge. Same as the avatar.')
+add('web', 'wave-divider-1440x120', 1440, 120, [dict(t='bg', c=TEAL), SV(band(1440, 120, 40, 12, 1100, 26))], note='Section divider: teal above, navy below.')
 
-# Postcard 6x4 (front + back)
-def postcard_front():
-    w, h = 1800, 1200
-    s = R(0, 0, w, 120, PAPER)
-    s += T(90, 38, 'MUNROE FALLS', 40, 500, NAVY, 0.27)
-    wm, W, H = sign_wordmark(90, 230, 300)
-    s += wm
-    s += waves(w, h, 880, 70, 18, 34, [WHITE, FOAM, RIVER], NAVY)
-    s += values(0, 1050, 40, WHITE, w)
-    return s
-piece('postcard-6x4-front', 'print', 1800, 1200, postcard_front(), TEAL, (6, 4), 'Postcard 6×4 front')
+# ---------- render: svg (outlined)
+def glyph_paths(e):
+    f = F[e['wt']]; s = e['size'] / f.upm; x = e['left']; out = {}
+    for i, (gn, adv, xo, yo) in enumerate(f.shape(e['text'])):
+        ch = e['text'][i] if i < len(e['text']) else ''
+        col = e['pipe'] if (e['pipe'] and ch == '|') else e['color']
+        pen = SVGPathPen(f.gs, ntos=lambda v: f'{v:.1f}')
+        f.gs[gn].draw(TransformPen(pen, (s, 0, 0, -s, x + xo * s, e['base'] - yo * s)))
+        out.setdefault(col, []).append(pen.getCommands())
+        x += adv * s + e['tr'] * e['size']
+    return ''.join(f'<path fill="{c}" d="{" ".join(d)}"/>' for c, d in out.items())
 
-def postcard_back():
-    w, h = 1800, 1200
-    s = R(0, 0, 820, h, NAVY)
-    lg, W, H = logo(90, 140, 120, dark=True)
-    s += lg
-    vy = 520
-    for v in ('EQUALITY', 'TRANSPARENCY', 'SUSTAINABILITY'):
-        s += R(90, vy+12, 14, 14, TEAL, 7)
-        s += T(130, vy, v, 36, 700, WHITE, 0.1)
-        vy += 80
-    s += qr(90, 820, 240, r=14)
-    s += T(360, 860, 'Scan to donate', 36, 700, WHITE)
-    s += T(360, 915, 'secure.actblue.com', 26, 400, FOAM)
-    s += T(90, 1110, PAID, 22, 400, FOAM, 0.04)
-    s += R(1020, 200, 680, 3, '#C9D3DC')
-    s += R(1020, 330, 680, 3, '#C9D3DC')
-    s += R(1020, 460, 680, 3, '#C9D3DC')
-    s += f'<div class="a" style="left:1500px;top:60px;width:200px;height:110px;border:3px solid #C9D3DC;border-radius:6px"></div>'
-    s += T(1500, 95, 'POSTAGE', 22, 500, '#9AA9B6', 0.2, 'center', 200)
-    return s
-piece('postcard-6x4-back', 'print', 1800, 1200, postcard_back(), WHITE, (6, 4), 'Postcard 6×4 back (mail panel)')
+def svg(a, transparent=True):
+    w, h = a['w'], a['h']; body = []
+    for e in a['elems']:
+        if e['t'] == 'bg':
+            if e.get('preview_only') and transparent: continue
+            body.append(f'<rect width="{w}" height="{h}" fill="{e["c"]}"/>')
+        elif e['t'] == 'svg': body.append(e['inner'])
+        else: body.append(glyph_paths(e))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{"".join(body)}</svg>'
 
-# Button 2.25in round (art with bleed)
-def button():
-    w = h = 900
-    s = f'<div class="a" style="left:0;top:0;width:{w}px;height:{h}px;border-radius:450px;background:{TEAL};overflow:hidden">'
-    s += waves(w, h, 650, 40, 14, 24, [WHITE, FOAM, RIVER], NAVY)
-    s += '</div>'
-    wm, W, H = sign_wordmark((w - mw('WIDENOR', 700, 130, -0.006))/2, 300, 130)
-    s += wm
-    s += T(0, 220, 'MUNROE FALLS', 28, 500, FOAM, 0.3, 'center', w)
-    s += T(0, 730, 'EQUALITY · TRANSPARENCY', 24, 500, WHITE, 0.2, 'center', w)
-    s += T(0, 770, '· SUSTAINABILITY ·', 24, 500, WHITE, 0.2, 'center', w)
-    return s
-piece('button-2.25in', 'print', 900, 900, button(), WHITE, (3, 3), 'Button 2.25 in (3 in art incl. wrap)')
-
-# ---------------------------------------------------------------- SOCIAL / DIGITAL
-def hero(w, h, F, wm_x, wm_y, wave_y, amp, sw, gap, val_size=None, val_y=None, cap=True, cap_h=None, town_size=None, extra=''):
-    s = ''
-    if cap:
-        ch = cap_h or h*0.09
-        s += R(0, 0, w, ch, PAPER)
-        ts = town_size or ch*0.36
-        s += T(wm_x, (ch-ts)/2, 'MUNROE FALLS', ts, 500, NAVY, 0.27)
-    s += waves(w, h, wave_y, amp, sw, gap, [WHITE, FOAM, RIVER], NAVY)
-    wm, W, H = sign_wordmark(wm_x, wm_y, F)
-    s += wm
-    if val_size:
-        s += values(0, val_y, val_size, WHITE, w)
-    return s + extra
-
-piece('ig-post-logo-1080', 'social', 1080, 1080,
-      hero(1080, 1080, 190, 80, 260, 770, 50, 14, 26, 28, 935, cap_h=110, town_size=30), TEAL, label='Instagram/Facebook post: logo')
-
-def values_post():
-    w, h = 1080, 1350
-    s = T(80, 90, 'ROSS WIDENOR FOR MAYOR', 30, 500, FOAM, 0.24)
-    y = 230
-    for v, c in (('Equality', TEAL), ('Transparency', RIVER), ('Sustainability', FOAM)):
-        s += R(80, y, 12, 230, c, 6)
-        s += T(130, y + 50, v, 120, 700, WHITE)
-        y += 300
-    s += T(80, 1180, 'MUNROE FALLS', 30, 500, FOAM, 0.3)
-    s += T(80, 1230, PAID, 20, 400, '#8FB3C9', 0.04)
-    return s
-piece('ig-post-values-1080x1350', 'social', 1080, 1350, values_post(), NAVY, label='Instagram post: values')
-
-def donor_circles():
-    w, h = 1080, 1350
-    s = T(80, 80, 'JOIN A DONOR CIRCLE', 30, 500, TEAL, 0.24)
-    s += T(80, 130, 'Chip in for Ross', 96, 700, NAVY)
-    tiers = [('$100', 'Pink Pony Club', 'Max level', TEAL), ('$50', 'Squirtle Squad', '', RIVER),
-             ('$25', 'Breakfast Club', '', NAVY), ('$10', 'Little Help From My Friends', '', SLATE)]
-    y = 300
-    for amt, name, note, c in tiers:
-        s += R(80, y, 920, 180, WHITE, 24, 'box-shadow:0 2px 0 #E3E8EC;')
-        s += R(80, y, 16, 180, c, 0, 'border-radius:24px 0 0 24px;')
-        s += T(130, y + 50, amt, 80, 700, c)
-        s += T(400, y + 52, name, 44, 700, NAVY)
-        if note:
-            s += T(400, y + 108, note.upper(), 22, 500, TEAL, 0.2)
-        y += 205
-    s += qr(80, 1135, 150, r=12, bg=WHITE)
-    s += T(260, 1150, 'Scan or tap the link in bio', 34, 700, NAVY)
-    s += T(260, 1200, 'secure.actblue.com', 26, 400, SLATE)
-    s += T(260, 1250, PAID, 20, 400, SLATE, 0.04)
-    return s
-piece('ig-post-donor-circles-1080x1350', 'social', 1080, 1350, donor_circles(), PAPER, label='Instagram post: donor circles')
-
-def story():
-    w, h = 1080, 1920
-    s = R(0, 0, w, 200, PAPER)
-    s += T(80, 80, 'MUNROE FALLS', 40, 500, NAVY, 0.27)
-    wm, W, H = sign_wordmark(80, 420, 190)
-    s += wm
-    s += waves(w, h, 1020, 60, 16, 30, [WHITE, FOAM, RIVER], NAVY)
-    s += values(0, 1200, 26, WHITE, w)
-    s += qr(w/2 - 190, 1330, 380, r=24)
-    s += f'<div class="a" style="left:{w/2-260:.0f}px;top:1760px;width:520px;height:96px;border-radius:48px;background:{SUN}"></div>'
-    s += T(w/2 - 260, 1786, 'DONATE', 42, 700, NAVY, 0.3, 'center', 520)
-    return s
-piece('ig-story-donate-1080x1920', 'social', 1080, 1920, story(), TEAL, label='Instagram/Facebook story: donate')
-
-piece('fb-cover-1640x624', 'social', 1640, 624,
-      hero(1640, 624, 150, 560, 130, 520, 40, 10, 18, cap_h=70, town_size=26), TEAL, label='Facebook cover (safe area centred)')
-piece('x-header-1500x500', 'social', 1500, 500,
-      hero(1500, 500, 120, 560, 100, 420, 34, 8, 15, cap_h=56, town_size=22), TEAL, label='X / LinkedIn header')
-
-def avatar():
-    w = h = 1080
-    s = waves(w, h, 800, 40, 16, 28, [WHITE, FOAM, RIVER], NAVY)
-    F = 150
-    wm, W, H = sign_wordmark((w - mw('WIDENOR', 700, F, -0.006))/2, 360, F)
-    return s + wm
-piece('profile-avatar-1080', 'social', 1080, 1080, avatar(), TEAL, label='Profile photo (circle-safe)')
-
-piece('og-image-1200x630', 'web', 1200, 630,
-      hero(1200, 630, 150, 70, 120, 500, 40, 10, 18, 18, 585, cap_h=70, town_size=24), TEAL, label='Website share image (Open Graph)')
-
-def email_header():
-    w, h = 1200, 400
-    s = waves(w, h, 340, 26, 7, 13, [WHITE, FOAM, RIVER], NAVY)
-    lg, W, H = logo(70, 70, 120, dark=True)
-    return s + lg
-piece('email-header-1200x400', 'web', 1200, 400, email_header(), TEAL, label='Email header')
-
-piece('zoom-background-1920x1080', 'web', 1920, 1080,
-      hero(1920, 1080, 150, 1060, 120, 900, 50, 12, 22, cap=False), TEAL, label='Video call background')
-
-# ---------------------------------------------------------------- LOGOS (as pages, for Express)
-def logo_page(dark):
-    w, h = 1600, 800
-    lg, W, H = logo(0, 0, 240, dark)
-    x, y = (w - W)/2, (h - H)/2
-    lg, W, H = logo(x, y, 240, dark)
-    return lg
-piece('logo-primary-color', 'logo', 1600, 800, logo_page(False), WHITE, label='Primary logo, color')
-piece('logo-primary-reverse', 'logo', 1600, 800, logo_page(True), NAVY, label='Primary logo, reverse')
-def sign_logo_page():
-    w, h = 1600, 900
-    F = 250
-    W = mw('WIDENOR', 700, F, -0.006)
-    wm, W, H = sign_wordmark((w - W)/2, (h - 1.475*F)/2, F)
-    return wm
-piece('logo-sign-lockup', 'logo', 1600, 900, sign_logo_page(), TEAL, label='Sign lockup on teal')
-
-HEAD = '''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="hz:slide-selector" content=".slide">
-<title>Ross Widenor for Mayor Campaign Kit</title>
-<link rel="stylesheet" href="https://use.typekit.net/byf0shu.css">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#ddd}
-.slide{position:relative;overflow:hidden;font-family:"outfit",sans-serif;margin:0 0 40px 0}
-.a{position:absolute}
-.t{position:absolute;font-family:"outfit",sans-serif;white-space:nowrap}
-</style></head><body>
-'''
-
-def build(selected=None, path='/home/claude/kit2/kit.html'):
-    ps = [p for p in PIECES if selected is None or p['group'] in selected]
-    html = HEAD + '\n'.join(p['html'] for p in ps) + '\n</body></html>'
-    open(path, 'w').write(html)
-    return ps, len(html)
+# ---------- render: Express html (live text)
+def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;')
+def html_page(a):
+    w, h = a['w'], a['h']; bg = next((e['c'] for e in a['elems'] if e['t'] == 'bg'), WHITE); body = []
+    for e in a['elems']:
+        if e['t'] == 'svg': body.append(f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="position:absolute;left:0;top:0">{e["inner"]}</svg>')
+        elif e['t'] == 'text':
+            t = esc(e['text'])
+            if e['pipe']: t = t.replace('|', f'<span style="color:{e["pipe"]}">|</span>')
+            body.append(f'<div style="position:absolute;font-family:montserrat;font-weight:{e["wt"]};color:{e["color"]};letter-spacing:{e["tr"]}em;'
+                        f'line-height:1;white-space:nowrap;left:{e["left"]:.1f}px;top:{e["base"] - BASE * e["size"]:.1f}px;font-size:{e["size"]:.1f}px">{t}</div>')
+    return (f'<section class="page" id="{a["name"]}" data-canvas-width="{w}" data-canvas-height="{h}" '
+            f'style="position:relative;width:{w}px;height:{h}px;overflow:hidden;background:{bg}">{"".join(body)}</section>')
+def express_doc(title, assets):
+    return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><meta name="hz:slide-selector" content=".page">'
+            f'<link rel="stylesheet" href="https://use.typekit.net/tue7jxo.css"><style>body{{margin:0}}</style></head><body>'
+            + ''.join(html_page(a) for a in assets) + '</body></html>')
 
 if __name__ == '__main__':
-    ps, n = build()
-    json.dump([{k: v for k, v in p.items() if k != 'html'} for p in PIECES], open('/home/claude/kit2/pieces.json', 'w'), indent=1)
-    print(len(ps), 'pieces', n, 'bytes')
+    os.makedirs(f'{OUT}/svg', exist_ok=True)
+    man = []
+    for a in A:
+        open(f'{OUT}/svg/{a["name"]}.svg', 'w').write(svg(a))
+        open(f'{OUT}/svg/{a["name"]}.preview.svg', 'w').write(svg(a, transparent=False))
+        man.append({k: a[k] for k in ('group', 'name', 'w', 'h', 'inches', 'note')})
+    json.dump(man, open(f'{OUT}/manifest.json', 'w'), indent=1)
+    by = lambda g: [a for a in A if a['group'] in g]
+    for nm, g in (('logos', ['logos']), ('print', ['print']), ('digital', ['social', 'web'])):
+        doc = express_doc(f'Ross for Mayor - Brand Kit - {nm.title()}', by(g))
+        open(f'{OUT}/express-{nm}.html', 'w').write(doc); print(nm, len(doc))

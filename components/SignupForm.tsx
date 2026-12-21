@@ -65,10 +65,10 @@ export default function SignupForm({
   if (status.state === "done") {
     return (
       <div role="status" className={panel}>
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-foam text-2xl text-navy">
+        <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-teal/10 text-2xl text-navy">
           ✓
         </span>
-        <h2 className="mt-6 text-3xl font-bold tracking-[-0.02em]">Thank you!</h2>
+        <h2 className="mt-6 text-3xl font-bold tracking-[-0.01em]">Thank you!</h2>
         <p className="mt-3 text-slate">
           We got your note and someone from the campaign will be in touch soon.
           {type === "yard-sign" && " Your yard sign request is in the queue."}
@@ -82,7 +82,7 @@ export default function SignupForm({
 
   const err = (k: string) =>
     fe[k] ? (
-      <p id={`${k}-error`} className="text-[0.9375rem] font-medium text-river">
+      <p id={`${k}-error`} className="text-[0.9375rem] font-semibold text-teal-ink">
         {fe[k]}
       </p>
     ) : null;
@@ -96,7 +96,7 @@ export default function SignupForm({
           {Object.entries(SIGNUP_TYPES).map(([value, label]) => (
             <label
               key={value}
-              className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium ring-1 ring-inset ring-navy/15 transition-[box-shadow,background-color] hover:ring-navy/35 has-[:checked]:bg-foam/35 has-[:checked]:ring-2 has-[:checked]:ring-teal has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-river"
+              className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 text-base font-semibold ring-1 ring-inset ring-navy/15 transition-[box-shadow,background-color] hover:ring-navy/35 has-[:checked]:bg-teal/10 has-[:checked]:ring-2 has-[:checked]:ring-teal has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink"
             >
               <input
                 type="radio"
@@ -192,7 +192,7 @@ export default function SignupForm({
       </div>
 
       {status.state === "error" && (
-        <p role="alert" className="rounded-xl bg-foam/50 px-4 py-3 text-base font-medium">
+        <p role="alert" className="rounded-xl bg-teal/10 px-4 py-3 text-base font-semibold">
           {status.error}
           {status.offerEmail && contactEmail && (
             <>

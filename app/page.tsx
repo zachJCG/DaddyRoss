@@ -33,11 +33,11 @@ export default function Home() {
           {site.values.map((v) => (
             <li key={v}>
               <Link href={`/values#${v.toLowerCase()}`} className="group block">
-                <span className="flex items-center gap-3 text-[0.8125rem] font-medium uppercase tracking-[0.28em] text-foam">
+                <span className="flex items-center gap-3 text-[0.8125rem] font-semibold uppercase tracking-[0.12em] text-mist">
                   <span aria-hidden="true" className="h-px w-8 bg-teal transition-[width] duration-300 group-hover:w-12" />
                   {v}
                 </span>
-                <span className="mt-4 block text-[clamp(1.375rem,2.2vw,1.75rem)] font-medium leading-[1.25] tracking-[-0.015em]">
+                <span className="mt-4 block text-[clamp(1.375rem,2.2vw,1.75rem)] font-semibold leading-[1.25] tracking-[-0.01em]">
                   {site.valueLines[v]}
                 </span>
               </Link>
@@ -57,7 +57,7 @@ export default function Home() {
               {site.proof.map((p) => (
                 <div key={p.label} className="border-t-2 border-teal pt-5">
                   <dt className="sr-only">{p.label}</dt>
-                  <dd className="text-[clamp(2.75rem,5vw,3.75rem)] font-bold leading-none tracking-[-0.04em]">{p.stat}</dd>
+                  <dd className="text-[clamp(2.75rem,5vw,3.75rem)] font-black leading-none tracking-[-0.01em]">{p.stat}</dd>
                   <dd className="mt-3 text-[0.9375rem] leading-snug text-slate">{p.label}</dd>
                 </div>
               ))}
@@ -72,7 +72,7 @@ export default function Home() {
             width={councilDesk.w}
             height={councilDesk.h}
             sizes="(min-width: 1024px) 40vw, 100vw"
-            className="aspect-[4/5] w-full rounded-3xl bg-foam/40 object-cover lg:col-span-5"
+            className="aspect-[4/5] w-full rounded-3xl bg-teal/10 object-cover lg:col-span-5"
             style={{ objectPosition: councilDesk.position }}
           />
         </div>
@@ -89,7 +89,7 @@ export default function Home() {
                 width={g.w}
                 height={g.h}
                 sizes="(min-width: 640px) 25vw, 72vw"
-                className="aspect-[4/5] w-full rounded-2xl bg-foam/40 object-cover"
+                className="aspect-[4/5] w-full rounded-2xl bg-teal/10 object-cover"
                 style={{ objectPosition: g.position ?? "50% 40%" }}
               />
             </li>
@@ -116,10 +116,10 @@ export default function Home() {
             Join the campaign
           </h2>
           <Link href="/get-involved" className="group flex flex-col justify-between gap-12 rounded-3xl bg-navy p-8 text-white sm:p-10">
-            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.01em]">
               Volunteer, get a yard sign, or host Ross.
             </span>
-            <span className="inline-flex items-center gap-2 font-medium">
+            <span className="inline-flex items-center gap-2 font-semibold">
               Count me in <ArrowRight className="nudge" />
             </span>
           </Link>
@@ -128,10 +128,10 @@ export default function Home() {
             arrow={false}
             className="group flex flex-col justify-between gap-12 rounded-3xl bg-white p-8 ring-1 ring-navy/10 sm:p-10"
           >
-            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.01em]">
               Stay in the loop on City Council.
             </span>
-            <span className="inline-flex items-center gap-2 font-medium text-river">
+            <span className="inline-flex items-center gap-2 font-semibold text-teal-ink">
               Subscribe to {site.newsletter.name} <ArrowRight className="nudge" />
             </span>
           </ExternalLink>

@@ -53,13 +53,13 @@ export default function DonorCircles() {
             href={donateLink(c)}
             label={`Give ${usd(c.amount)} and join the ${c.name} (opens ActBlue in a new tab)`}
             title={
-              <span className="block text-[2.25rem] font-bold leading-none tracking-[-0.03em] sm:text-5xl">{usd(c.amount)}</span>
+              <span className="block text-[2.25rem] font-black leading-none tracking-[-0.01em] sm:text-5xl">{usd(c.amount)}</span>
             }
             sub={
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-base font-medium leading-snug sm:text-[1.0625rem]">{c.name}</span>
+                <span className="text-base font-semibold leading-snug sm:text-[1.0625rem]">{c.name}</span>
                 {c.note && (
-                  <span className="rounded-full bg-navy px-2.5 py-1 text-xs font-medium leading-none text-white">{c.note}</span>
+                  <span className="rounded-full bg-navy px-2.5 py-1 text-xs font-semibold leading-none text-white">{c.note}</span>
                 )}
               </span>
             }
@@ -71,8 +71,8 @@ export default function DonorCircles() {
           dark
           href={donateLink()}
           label="Give another amount (opens ActBlue in a new tab)"
-          title={<span className="block text-[1.75rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2rem]">Other amount</span>}
-          sub={<span className="text-base text-foam sm:text-[1.0625rem]">Every dollar helps.</span>}
+          title={<span className="block text-[1.75rem] font-bold leading-tight tracking-[-0.01em] sm:text-[2rem]">Other amount</span>}
+          sub={<span className="text-base text-mist sm:text-[1.0625rem]">Every dollar helps.</span>}
         />
       </li>
     </ul>

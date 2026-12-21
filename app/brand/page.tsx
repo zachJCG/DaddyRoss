@@ -12,29 +12,35 @@ export const metadata: Metadata = {
   alternates: { types: { "application/json": "/brand/brand.json", "text/markdown": "/brand/README.md" } },
 };
 
-const colorInfo: Record<string, { name: string; role: string }> = {
-  fallsTeal: { name: "Falls Teal", role: "Main brand color, backgrounds, rules" },
-  deepWater: { name: "Deep Water", role: "Text, dark backgrounds, base band" },
-  riverBlue: { name: "River Blue", role: "Accent, the river line" },
-  seafoam: { name: "Seafoam", role: "Light accent on teal and navy" },
-  paper: { name: "Paper", role: "Light backgrounds" },
-  white: { name: "White", role: "Type on teal and navy" },
-  sun: { name: "Sun", role: "Donate buttons only" },
-  slate: { name: "Slate", role: "Secondary body text on light" },
+const colorNames: Record<string, string> = {
+  fallsTeal: "Falls Teal",
+  deepWater: "Deep Water",
+  white: "White",
+  mist: "Mist",
+  tealInk: "Teal Ink",
+  paper: "Paper",
+  slate: "Slate",
+  sun: "Sun",
 };
 
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 
+/** White logos go on teal; navy and teal logos on white. */
 function tileBg(name: string) {
-  if (/on-teal/.test(name)) return "bg-teal";
-  if (/reverse|white/.test(name)) return "bg-navy";
-  return "bg-white";
+  return /white/.test(name) ? "bg-teal" : "bg-white";
 }
+
+const expressLabels: Record<string, string> = {
+  logos: "Logos",
+  print: "Print",
+  digital: "Digital",
+  approvedSign: "Approved yard sign",
+};
 
 function Dl({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} download className="rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset ring-navy/15 transition-colors hover:text-river hover:ring-river">
+    <a href={href} download className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-navy/15 transition-colors hover:text-teal-ink hover:ring-teal-ink">
       {children}
     </a>
   );
@@ -42,7 +48,7 @@ function Dl({ href, children }: { href: string; children: React.ReactNode }) {
 
 function Thumb({ f }: { f: BrandFile }) {
   return (
-    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-foam/50 p-3">
+    <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-teal/10 p-3">
       <Image
         src={f.url}
         alt=""
@@ -57,7 +63,7 @@ function Thumb({ f }: { f: BrandFile }) {
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold tracking-[-0.02em]">
+    <h2 id={id} className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black uppercase tracking-[-0.01em]">
       {children}
     </h2>
   );
@@ -71,14 +77,12 @@ export default function BrandPage() {
   const printPngs = inDir(files, "print", "png");
   const social = [...inDir(files, "social", "png"), ...inDir(files, "web", "png")];
   const colors = site.brand.colors as Record<string, string>;
+  const colorUse = site.brand.colorUse as Record<string, string>;
   const express = site.brand.express as Record<string, string>;
   const zip = files.find((f) => f.name.endsWith(".zip"));
 
-  // PNG export for an SVG logo, matched by name (sign lockup PNG has no color suffix).
-  const pngFor = (svg: string) => {
-    const s = stem(svg);
-    return logoPngs.find((p) => stem(p.name) === s) ?? (s.startsWith("logo-sign-lockup-white") ? logoPngs.find((p) => stem(p.name) === "logo-sign-lockup") : undefined);
-  };
+  // PNG export for an SVG logo: same name, different folder.
+  const pngFor = (svg: string) => logoPngs.find((p) => stem(p.name) === stem(svg));
 
   const toc = [
     ["logos", "Logos"],
@@ -101,7 +105,7 @@ export default function BrandPage() {
             Everything you need to make campaign materials that look right — logos, colors, type, print pieces and social graphics.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/brand/ross-widenor-brand-kit.zip" download className="btn btn-primary">
+            <a href="/brand/ross-for-mayor-brand-kit.zip" download className="btn btn-primary">
               Download Full Kit (.zip{zip ? `, ${humanSize(zip.bytes)}` : ""})
             </a>
             <a href="/brand/README.md" className="btn btn-secondary">README</a>
@@ -111,7 +115,7 @@ export default function BrandPage() {
             <ul className="flex flex-wrap gap-2">
               {toc.map(([id, label]) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-navy/10 transition-colors hover:text-river">
+                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-semibold ring-1 ring-inset ring-navy/10 transition-colors hover:text-teal-ink">
                     {label}
                   </a>
                 </li>
@@ -122,12 +126,12 @@ export default function BrandPage() {
       </section>
 
       <div className="border-t border-navy/10">
-        <div className="wrap grid gap-20 py-16 sm:py-24">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20 py-16 sm:py-24">
           {/* Logos */}
           <section aria-labelledby="logos">
             <H2 id="logos">Logos</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              A wordmark set in Outfit — no icon. Letters are outlined, so the SVGs work without the font. Minimum width 160 px on screen, 1.25 in in print. Don&apos;t redraw, stretch or recolor.
+              ROSS over MAYOR | MUNROE FALLS, in Montserrat Black. Letters are outlined, so the SVGs work without the font. Minimum width 160 px on screen or 1.5 inches in print for the lockup; below that, use the badge. Never add &ldquo;Widenor,&rdquo; &ldquo;for&rdquo; or &ldquo;Elect&rdquo; to the lockup, and don&apos;t redraw, stretch or recolor it.
             </p>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {logoSvgs.map((f) => {
@@ -136,7 +140,7 @@ export default function BrandPage() {
                   <li key={f.path} className="flex flex-col gap-3">
                     <div className={`flex aspect-[5/3] items-center justify-center rounded-xl p-6 ring-1 ring-navy/10 ${tileBg(f.name)}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={f.url} alt="" width={1072} height={437} loading="lazy" className="h-auto w-full" />
+                      <img src={f.url} alt="" width={1200} height={489} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
                     </div>
                     <p className="text-base font-bold leading-snug">{titleFromStem(stem(f.name).replace(/^logo-/, ""))}</p>
                     <div className="flex flex-wrap gap-2">
@@ -153,16 +157,16 @@ export default function BrandPage() {
           <section aria-labelledby="colors">
             <H2 id="colors">Colors</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              Click a hex code to copy it. White on Falls Teal is for large type only; use Deep Water or white-on-navy for body copy.
+              Click a hex code to copy it. White on Falls Teal is 2.9:1, so it&apos;s for ROSS and big display type only; put body copy on navy or paper. Teal Ink, Paper, Slate and Sun are for the website, never signs.
             </p>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {Object.entries(colors).map(([key, hex]) => (
                 <li key={key} className="overflow-hidden rounded-xl ring-1 ring-navy/10">
                   <div className="h-28" style={{ background: hex }} />
                   <div className="flex flex-col items-start gap-2 p-4">
-                    <p className="text-lg font-bold">{colorInfo[key]?.name ?? key}</p>
-                    <p className="text-base text-slate">{colorInfo[key]?.role}</p>
-                    <CopyButton value={hex.toUpperCase()} label={`${colorInfo[key]?.name ?? key} hex`} />
+                    <p className="text-lg font-bold">{colorNames[key] ?? key}</p>
+                    <p className="text-base text-slate">{colorUse[key]}</p>
+                    <CopyButton value={hex.toUpperCase()} label={`${colorNames[key] ?? key} hex`} />
                     <p className="text-sm text-slate">RGB {rgb(hex)}</p>
                   </div>
                 </li>
@@ -174,19 +178,19 @@ export default function BrandPage() {
           <section aria-labelledby="type">
             <H2 id="type">Type</H2>
             <p className="mt-2 max-w-3xl text-slate">
-              Outfit for everything — free under the SIL Open Font License on{" "}
-              <ExternalLink href="https://fonts.google.com/specimen/Outfit" arrow={false} className="link">Google Fonts</ExternalLink> and Adobe Fonts.
+              Montserrat for everything — free under the SIL Open Font License on{" "}
+              <ExternalLink href="https://fonts.google.com/specimen/Montserrat" arrow={false} className="link">Google Fonts</ExternalLink> and in Adobe Fonts (kit tue7jxo). Headlines and the lockup are all caps; body copy is sentence case.
             </p>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
-                <p className="text-5xl font-bold leading-none">Aa</p>
-                <p className="mt-4 font-bold">Bold 700</p>
-                <p className="text-base text-slate">Names and headlines</p>
+                <p className="text-5xl font-black uppercase leading-none">Ross</p>
+                <p className="mt-4 font-bold">Black 900</p>
+                <p className="text-base text-slate">The name, subheads and headlines. ROSS tracks −0.01 em.</p>
               </div>
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
-                <p className="text-2xl font-medium uppercase leading-none tracking-[0.3em]">Tracked</p>
-                <p className="mt-6 font-bold">Medium 500</p>
-                <p className="text-base text-slate">Tracked caps labels (0.25–0.48 em)</p>
+                <p className="text-2xl font-black uppercase leading-none tracking-[0.06em]">Mayor <span className="text-teal">|</span> Munroe Falls</p>
+                <p className="mt-6 font-bold">Black 900, +0.06 em</p>
+                <p className="text-base text-slate">The subline, about 20% of the ROSS size. Bold 700 is fine for web buttons.</p>
               </div>
               <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl leading-snug">Body text reads easily.</p>
@@ -240,7 +244,7 @@ export default function BrandPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/qr/actblue-donate-qr.svg" alt="QR code for the ActBlue donation page" width={180} height={180} className="rounded-xl ring-1 ring-navy/10" />
               <div className="flex flex-col items-start gap-3">
-                <p className="max-w-md text-slate">Opens {site.donateUrl.replace("https://", "")}</p>
+                <p className="max-w-md text-slate [overflow-wrap:anywhere]">Opens {site.donateUrl.replace("https://", "")}</p>
                 <div className="flex gap-2">
                   {inDir(files, "qr").map((f) => <Dl key={f.path} href={f.url}>{f.ext.toUpperCase()}</Dl>)}
                 </div>
@@ -251,11 +255,11 @@ export default function BrandPage() {
           {/* Express */}
           <section aria-labelledby="express">
             <H2 id="express">Editable Masters</H2>
-            <p className="mt-2 max-w-3xl text-slate">The Adobe Express files the kit was built from. White squares marked &ldquo;QR CODE&rdquo; are placeholders.</p>
+            <p className="mt-2 max-w-3xl text-slate">The Adobe Express files the kit was built from. Text is live, and the wave is a native shape.</p>
             <ul className="mt-6 flex flex-wrap gap-3">
               {Object.entries(express).map(([k, url]) => (
                 <li key={k}>
-                  <ExternalLink href={url} className="btn btn-secondary">{k[0].toUpperCase() + k.slice(1)} kit in Adobe Express</ExternalLink>
+                  <ExternalLink href={url} className="btn btn-secondary h-auto min-h-12 max-w-full py-3 whitespace-normal">{expressLabels[k] ?? k} in Adobe Express</ExternalLink>
                 </li>
               ))}
             </ul>
@@ -268,7 +272,7 @@ export default function BrandPage() {
             <ul className="mt-6 columns-1 gap-8 text-base sm:columns-2 lg:columns-3">
               {files.map((f) => (
                 <li key={f.path} className="break-inside-avoid py-1">
-                  <a href={f.url} className="text-river underline-offset-2 hover:underline">{f.path}</a>{" "}
+                  <a href={f.url} className="text-teal-ink underline-offset-2 [overflow-wrap:anywhere] hover:underline">{f.path}</a>{" "}
                   <span className="text-sm text-slate">{humanSize(f.bytes)}</span>
                 </li>
               ))}

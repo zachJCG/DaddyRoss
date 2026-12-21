@@ -26,7 +26,7 @@ export default function Header() {
       </a>
       <div className="wrap flex h-full items-center justify-between gap-4">
         <Link href="/" aria-label={`${site.name}, home`} className="min-w-0">
-          <Logo width={168} alt="" className="h-auto w-[160px] max-w-full lg:w-[172px]" />
+          <Logo width={176} alt="" className="h-auto w-[160px] max-w-full lg:w-[176px]" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
@@ -60,7 +60,7 @@ export default function Header() {
               Subscribe to the newsletter
             </ExternalLink>
           </div>
-          <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-12 text-[0.9375rem] text-foam">
+          <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-12 text-[0.9375rem] text-mist">
             <li><Link href="/brand" className="hover:text-white">Brand kit</Link></li>
             <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
             <li><a href={`mailto:${site.email}`} className="hover:text-white">Email Ross</a></li>

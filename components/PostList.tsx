@@ -23,8 +23,8 @@ export default function PostList({ posts, variant = "grid" }: { posts: Post[]; v
                 <span aria-hidden="true"> · </span>
                 {p.series}
               </span>
-              <ArrowUpRight className="nudge-up row-span-2 mt-1 text-[1.25rem] text-slate transition-colors group-hover:text-river" />
-              <span className="text-[1.25rem] font-bold leading-snug tracking-[-0.01em] transition-colors group-hover:text-river">
+              <ArrowUpRight className="nudge-up row-span-2 mt-1 text-[1.25rem] text-slate transition-colors group-hover:text-teal-ink" />
+              <span className="text-[1.25rem] font-bold leading-snug tracking-[-0.01em] transition-colors group-hover:text-teal-ink">
                 {p.title}
                 <span className="sr-only"> (opens Substack in a new tab)</span>
               </span>
@@ -40,7 +40,7 @@ export default function PostList({ posts, variant = "grid" }: { posts: Post[]; v
       {posts.map((p) => (
         <li key={p.url}>
           <a href={p.url} target="_blank" rel="noopener" className="group flex h-full flex-col">
-            <span className="block overflow-hidden rounded-2xl bg-foam">
+            <span className="block overflow-hidden rounded-2xl bg-teal/10">
               {p.image ? (
                 // Substack images are remote; plain <img> keeps them off our image optimizer.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -64,11 +64,11 @@ export default function PostList({ posts, variant = "grid" }: { posts: Post[]; v
               <span aria-hidden="true"> · </span>
               {p.series}
             </span>
-            <span className="mt-2 text-[1.25rem] font-bold leading-snug tracking-[-0.01em] transition-colors group-hover:text-river">
+            <span className="mt-2 text-[1.25rem] font-bold leading-snug tracking-[-0.01em] transition-colors group-hover:text-teal-ink">
               {p.title}
             </span>
             {p.summary && <span className="mt-2 text-base text-slate">{p.summary}</span>}
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[0.9375rem] font-medium text-river">
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[0.9375rem] font-semibold text-teal-ink">
               Read on Substack <ArrowUpRight className="nudge-up" />
               <span className="sr-only"> (opens in a new tab)</span>
             </span>

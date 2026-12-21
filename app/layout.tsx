@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { site } from "@/content/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-outfit", display: "swap" });
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap" });
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -14,9 +14,9 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: site.title, template: `%s | ${site.name}` },
+  title: { default: site.title, template: `%s | ${site.candidate} for Mayor` },
   description: site.description,
-  openGraph: { type: "website", siteName: site.name, title: site.title, description: site.description, locale: "en_US" },
+  openGraph: { type: "website", siteName: `${site.candidate} for Mayor`, title: site.title, description: site.description, locale: "en_US" },
   twitter: { card: "summary_large_image", title: site.title, description: site.description },
   alternates: {
     types: {
@@ -31,7 +31,7 @@ export const viewport: Viewport = { themeColor: "#F8F6F1" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={montserrat.variable}>
       <body className="flex min-h-dvh flex-col">
         <Header />
         <main id="main" className="flex-1">

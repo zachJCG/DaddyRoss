@@ -15,7 +15,7 @@ export default function ValuesRow() {
               i === 0 ? "md:pr-8" : "md:border-l md:px-8"
             } ${i === site.values.length - 1 ? "md:pr-0" : ""}`}
           >
-            <h3 id={`value-${v.toLowerCase()}`} className="flex items-center gap-3 text-[1.75rem] font-bold leading-tight tracking-[-0.02em]">
+            <h3 id={`value-${v.toLowerCase()}`} className="flex items-center gap-3 text-[1.75rem] font-bold leading-tight tracking-[-0.01em]">
               <span aria-hidden="true" className="size-2.5 rounded-full bg-teal" />
               {v}
             </h3>

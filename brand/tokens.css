@@ -1,19 +1,21 @@
-/* Ross Widenor for Mayor — design tokens */
+/* Ross for Mayor brand tokens. Source of truth: brand.json. */
 :root {
-  --rw-falls-teal: #1E9E99;
-  --rw-deep-water: #0F3554;
-  --rw-river-blue: #1E6FAE;
-  --rw-seafoam: #BFE6E2;
-  --rw-paper: #F8F6F1;
-  --rw-white: #FFFFFF;
-  --rw-sun: #F4B63F;
-  --rw-slate: #4A6072;
+  /* Core (signs, social, logos) */
+  --ross-teal: #00A8BA;      /* Falls Teal: hero field */
+  --ross-navy: #001842;      /* Deep Water: wave base, text, dark sections */
+  --ross-white: #FFFFFF;     /* ROSS on teal, wave stripe */
+  --ross-mist: #5EADB5;      /* pipe in MAYOR | MUNROE FALLS on teal or navy */
 
-  --rw-font: "Outfit", system-ui, sans-serif;
-  --rw-weight-regular: 400;
-  --rw-weight-medium: 500;
-  --rw-weight-bold: 700;
-  --rw-tracking-caps: 0.27em;
-  --rw-tracking-name: 0.48em;
-  --rw-radius: 20px;
+  /* Web support */
+  --ross-teal-ink: #007885;  /* teal for links and small text on light (4.8:1) */
+  --ross-paper: #F8F6F1;     /* page background */
+  --ross-slate: #47566E;     /* secondary text on light (6.9:1) */
+  --ross-sun: #F4B63F;       /* donate buttons only */
+
+  /* Type */
+  --ross-font: "Montserrat", system-ui, sans-serif;  /* Adobe kit tue7jxo uses family "montserrat" */
+  --ross-weight-display: 900;
+  --ross-weight-body: 400;
+  --ross-track-name: -0.01em;   /* ROSS */
+  --ross-track-sub: 0.06em;     /* MAYOR | MUNROE FALLS */
 }

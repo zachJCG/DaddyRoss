@@ -31,7 +31,7 @@ export default function About() {
                 height={photo.h}
                 preload
                 sizes="(min-width: 1024px) 440px, (min-width: 640px) 60vw, 100vw"
-                className="aspect-[4/5] w-full max-w-md rounded-2xl bg-foam/40 object-cover lg:max-w-none"
+                className="aspect-[4/5] w-full max-w-md rounded-2xl bg-teal/10 object-cover lg:max-w-none"
                 style={{ objectPosition: photo.position }}
               />
             </div>
@@ -76,16 +76,16 @@ export default function About() {
       </section>
 
       <section className="section">
-        <div className="wrap grid gap-20">
-          <div id="contact" className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20">
+          <div id="contact" className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
             <div className="lg:col-span-7">
               <h2 className="h2">Get in touch</h2>
               <p className="lead mt-5">Questions, ideas, or a neighborhood concern? Email Ross directly.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-              <a href={`mailto:${site.email}`} className="btn btn-lg btn-primary max-w-full">
+              <a href={`mailto:${site.email}`} className="btn btn-lg btn-primary h-auto min-h-14 max-w-full py-3 whitespace-normal [overflow-wrap:anywhere]">
                 <MailIcon className="shrink-0" />
-                <span className="truncate">{site.email}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{site.email}</span>
               </a>
               <Link href="/get-involved" className="btn btn-lg btn-secondary">
                 Volunteer

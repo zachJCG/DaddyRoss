@@ -1,45 +1,116 @@
 {
-  "name": "Ross Widenor for Mayor",
+  "name": "Ross for Mayor",
   "candidate": "Ross Widenor",
   "office": "Mayor",
   "city": "Munroe Falls",
   "state": "Ohio",
-  "values": ["Equality", "Transparency", "Sustainability"],
+  "values": [
+    "Equality",
+    "Transparency",
+    "Sustainability"
+  ],
   "links": {
     "donate": "https://secure.actblue.com/donate/rossformayor"
   },
   "disclaimer": "Paid for by Elect Ross Widenor",
+  "disclaimerSigns": "PAID FOR BY ELECT ROSS WIDENOR",
   "disclaimerConfirmed": false,
   "donorCircles": [
-    { "amount": 100, "name": "Pink Pony Club", "note": "Max level" },
-    { "amount": 50, "name": "Squirtle Squad" },
-    { "amount": 25, "name": "Breakfast Club" },
-    { "amount": 10, "name": "Little Help From My Friends" }
+    {
+      "amount": 100,
+      "name": "Pink Pony Club",
+      "note": "Max level"
+    },
+    {
+      "amount": 50,
+      "name": "Squirtle Squad"
+    },
+    {
+      "amount": 25,
+      "name": "Breakfast Club"
+    },
+    {
+      "amount": 10,
+      "name": "Little Help From My Friends"
+    }
   ],
+  "lockup": {
+    "name": "ROSS",
+    "sub": "MAYOR | MUNROE FALLS",
+    "pipeColorOnTeal": "#5EADB5",
+    "pipeColorOnLight": "#00A8BA"
+  },
   "colors": {
-    "fallsTeal": "#1E9E99",
-    "deepWater": "#0F3554",
-    "riverBlue": "#1E6FAE",
-    "seafoam": "#BFE6E2",
-    "paper": "#F8F6F1",
+    "fallsTeal": "#00A8BA",
+    "deepWater": "#001842",
     "white": "#FFFFFF",
-    "sun": "#F4B63F",
-    "slate": "#4A6072"
+    "mist": "#5EADB5",
+    "tealInk": "#007885",
+    "paper": "#F8F6F1",
+    "slate": "#47566E",
+    "sun": "#F4B63F"
+  },
+  "colorUse": {
+    "fallsTeal": "Hero field. Signs, social and web headers.",
+    "deepWater": "Navy base under the wave, body text, dark sections.",
+    "white": "ROSS on teal, the wave stripe, text on navy.",
+    "mist": "The pipe in MAYOR | MUNROE FALLS on teal/navy. Light accent on navy.",
+    "tealInk": "Web only. Teal for links and small text on white/paper (AA 4.8:1).",
+    "paper": "Web only. Page background.",
+    "slate": "Web only. Secondary body text on light.",
+    "sun": "Web only. Donate buttons and nothing else."
   },
   "type": {
-    "family": "Outfit",
-    "weights": { "regular": 400, "medium": 500, "bold": 700 },
-    "trackedCaps": { "weight": 500, "letterSpacingEm": [0.25, 0.48] },
-    "adobeFontsKit": "https://use.typekit.net/byf0shu.css"
+    "family": "Montserrat",
+    "display": {
+      "weight": 900,
+      "use": "ROSS, MAYOR | MUNROE FALLS, headlines",
+      "letterSpacingEm": {
+        "ross": -0.01,
+        "sub": 0.06
+      }
+    },
+    "body": {
+      "weight": 400,
+      "use": "Body copy, disclaimer"
+    },
+    "web": "next/font/google Montserrat, weights 400 700 900",
+    "adobeFontsKit": "https://use.typekit.net/tue7jxo.css"
+  },
+  "wave": {
+    "note": "Two layers only: a white stripe over a navy base, on teal. A layout base, never a logo.",
+    "amplitudeOfWidth": 0.0183,
+    "wavelengthOfWidth": 0.75,
+    "stripeThicknessOfWidth": 0.0283,
+    "navyPhaseShiftRad": 1.3
   },
   "logos": {
-    "primary": "logos/svg/logo-primary-color.svg",
-    "primaryReverse": "logos/svg/logo-primary-reverse.svg",
-    "signLockup": "logos/svg/logo-sign-lockup-white.svg"
+    "lockupWhite": "logos/svg/logo-lockup-white.svg",
+    "lockupNavy": "logos/svg/logo-lockup-navy.svg",
+    "lockupTeal": "logos/svg/logo-lockup-teal.svg",
+    "wordmarkWhite": "logos/svg/wordmark-ross-white.svg",
+    "wordmarkNavy": "logos/svg/wordmark-ross-navy.svg",
+    "wordmarkTeal": "logos/svg/wordmark-ross-teal.svg",
+    "badge": "logos/svg/logo-badge.svg",
+    "sizes": {
+      "lockup": [
+        1200,
+        489
+      ],
+      "wordmark": [
+        1200,
+        353
+      ],
+      "badge": [
+        1080,
+        1080
+      ]
+    }
   },
   "express": {
-    "print": "https://new.express.adobe.com/id/urn:aaid:sc:US:b89e9468-91f3-4261-b1ca-c1b13b6943a1",
-    "digital": "https://new.express.adobe.com/id/urn:aaid:sc:US:bfd54588-ed2a-4700-b14c-1888b4497d88",
-    "preview": "https://new.express.adobe.com/id/urn:aaid:sc:US:b3d1ce79-23fb-480f-a599-4a2e7cc67ee7"
+    "logos": "https://new.express.adobe.com/id/urn:aaid:sc:US:5de5867e-c67b-4b92-8c50-51f435761e9c",
+    "print": "https://new.express.adobe.com/id/urn:aaid:sc:US:00a48716-955c-43f9-9cf1-2ca93d21ace3",
+    "digital": "https://new.express.adobe.com/id/urn:aaid:sc:US:8c780a31-9000-44ca-b264-957309b94371",
+    "approvedSign": "https://new.express.adobe.com/id/urn:aaid:sc:US:0fdfae95-14a8-4003-83a9-8ebde7b6ba27"
   }
 }

@@ -6,7 +6,7 @@ export default function Experience() {
     <ol className="timeline grid gap-y-10 lg:grid-cols-3 lg:gap-x-10">
       {site.experience.map((e) => (
         <li key={e.role}>
-          <p className="text-[0.9375rem] font-medium text-river">{e.when}</p>
+          <p className="text-[0.9375rem] font-semibold text-teal-ink">{e.when}</p>
           <h3 className="h3 mt-1">{e.role}</h3>
           <ul className="mt-4 grid list-disc gap-2.5 pl-5 text-base text-slate marker:text-teal">
             {e.points.map((p) => (

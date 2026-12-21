@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Volunteer, request a yard sign, or host a meet-and-greet with Ross Widenor.",
 };
 
-const row = "flex items-center justify-between gap-4 border-b border-navy/15 py-4 font-medium transition-colors hover:text-river";
+const row = "flex items-center justify-between gap-4 border-b border-navy/15 py-4 font-semibold transition-colors hover:text-teal-ink";
 
 export default function GetInvolved() {
   return (

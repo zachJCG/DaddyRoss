@@ -33,13 +33,13 @@ export default function NavLinks({ items, variant }: { items: Item[]; variant: "
             <Link
               href={n.href}
               aria-current={current ? "page" : undefined}
-              className="group flex items-center justify-between gap-4 py-4 text-[1.75rem] font-bold leading-tight tracking-[-0.02em]"
+              className="group flex items-center justify-between gap-4 py-4 text-[1.75rem] font-bold leading-tight tracking-[-0.01em]"
             >
               <span className="flex items-center gap-3">
                 {n.label}
                 {current && <span aria-hidden="true" className="size-2 rounded-full bg-teal" />}
               </span>
-              <ArrowRight className="nudge text-[1.25rem] text-foam" />
+              <ArrowRight className="nudge text-[1.25rem] text-mist" />
             </Link>
           </li>
         );

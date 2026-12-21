@@ -1,0 +1,182 @@
+[
+ {
+  "group": "print",
+  "name": "yard-sign-24x18",
+  "w": 1200,
+  "h": 900,
+  "inches": [
+   24,
+   18
+  ],
+  "note": "Approved master (page 7)."
+ },
+ {
+  "group": "print",
+  "name": "palm-card-6x4-front",
+  "w": 1200,
+  "h": 800,
+  "inches": [
+   6,
+   4
+  ],
+  "note": ""
+ },
+ {
+  "group": "print",
+  "name": "banner-6x3ft",
+  "w": 1200,
+  "h": 600,
+  "inches": [
+   72,
+   36
+  ],
+  "note": ""
+ },
+ {
+  "group": "print",
+  "name": "button-2.25in",
+  "w": 1000,
+  "h": 1000,
+  "inches": [
+   2.25,
+   2.25
+  ],
+  "note": "Circle trim. Keep text inside the center 1.75 in."
+ },
+ {
+  "group": "social",
+  "name": "profile-avatar-1080",
+  "w": 1080,
+  "h": 1080,
+  "inches": null,
+  "note": "Crops to a circle on most platforms."
+ },
+ {
+  "group": "social",
+  "name": "x-header-1500x500",
+  "w": 1500,
+  "h": 500,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "social",
+  "name": "fb-cover-1640x624",
+  "w": 1640,
+  "h": 624,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "social",
+  "name": "ig-post-1080",
+  "w": 1080,
+  "h": 1080,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "social",
+  "name": "ig-story-1080x1920",
+  "w": 1080,
+  "h": 1920,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "web",
+  "name": "og-image-1200x630",
+  "w": 1200,
+  "h": 630,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "web",
+  "name": "email-header-1200x400",
+  "w": 1200,
+  "h": 400,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "web",
+  "name": "zoom-background-1920x1080",
+  "w": 1920,
+  "h": 1080,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "web",
+  "name": "icon-512",
+  "w": 512,
+  "h": 512,
+  "inches": null,
+  "note": "Favicon / app icon."
+ },
+ {
+  "group": "logos",
+  "name": "logo-lockup-white",
+  "w": 1200,
+  "h": 489,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "logo-lockup-navy",
+  "w": 1200,
+  "h": 489,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "logo-lockup-teal",
+  "w": 1200,
+  "h": 489,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "wordmark-ross-white",
+  "w": 1200,
+  "h": 353,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "wordmark-ross-navy",
+  "w": 1200,
+  "h": 353,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "wordmark-ross-teal",
+  "w": 1200,
+  "h": 353,
+  "inches": null,
+  "note": ""
+ },
+ {
+  "group": "logos",
+  "name": "logo-badge",
+  "w": 1080,
+  "h": 1080,
+  "inches": null,
+  "note": "The High Water badge. Same as the avatar."
+ },
+ {
+  "group": "web",
+  "name": "wave-divider-1440x120",
+  "w": 1440,
+  "h": 120,
+  "inches": null,
+  "note": "Section divider: teal above, navy below."
+ }
+]

@@ -8,7 +8,7 @@ import { site } from "@/content/site";
 export default function ValuesLine({ center = false, className = "" }: { center?: boolean; className?: string }) {
   return (
     <p
-      className={`flex font-medium uppercase ${
+      className={`flex font-semibold uppercase ${
         center ? "flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-0" : "flex-wrap gap-x-[1em] gap-y-1.5 sm:gap-0"
       } ${className}`}
     >
