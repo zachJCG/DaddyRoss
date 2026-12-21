@@ -1,8 +1,12 @@
-import { isTodo } from "@/content/site";
+import { isTodo, showTodos } from "@/content/site";
 
-/** Renders copy; unwritten copy (TODO(ross):) shows as a clearly marked placeholder. */
+/**
+ * Renders a line of copy. Unwritten copy (TODO(ross):) shows as a marked
+ * placeholder on previews and is left out of the production site.
+ */
 export default function Copy({ text, className = "" }: { text: string; className?: string }) {
   if (isTodo(text)) {
+    if (!showTodos) return null;
     return (
       <p className={`todo ${className}`}>
         <strong className="font-bold">Copy needed — </strong>

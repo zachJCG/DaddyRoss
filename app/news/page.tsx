@@ -3,6 +3,7 @@ import { site } from "@/content/site";
 import { getPosts } from "@/lib/substack";
 import PageHeader from "@/components/PageHeader";
 import PostList from "@/components/PostList";
+import ExternalLink from "@/components/ExternalLink";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -15,17 +16,25 @@ export default async function News() {
   const pinned = site.about.recordSource;
   return (
     <>
-      <PageHeader label="Newsletter" title={site.newsletter.name} lead={site.newsletter.blurb} />
-      <section className="section bg-paper">
+      <PageHeader label="Newsletter" title={site.newsletter.name} lead={site.newsletter.blurb}>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ExternalLink href={site.newsletter.subscribe} className="btn btn-primary">
+            Subscribe on Substack
+          </ExternalLink>
+          <ExternalLink href={pinned.url} className="btn btn-secondary">
+            Read: {pinned.subtitle}
+          </ExternalLink>
+        </div>
+      </PageHeader>
+      <section aria-label="Latest posts" className="section">
         <div className="wrap">
-          <div className="mb-10 flex flex-wrap items-center gap-3">
-            <a href={site.newsletter.subscribe} className="btn btn-navy">Subscribe on Substack</a>
-            <a href={pinned.url} className="btn btn-outline-navy">Read: {pinned.subtitle}</a>
-          </div>
           <PostList posts={posts} />
-          <p className="mt-10 text-base text-slate">
+          <p className="mt-16 text-base text-slate">
             Posts update automatically from{" "}
-            <a href={site.newsletter.url} className="font-medium text-river underline underline-offset-2">rossmunroefalls.substack.com</a>.
+            <ExternalLink href={site.newsletter.url} arrow={false} className="link">
+              rossmunroefalls.substack.com
+            </ExternalLink>
+            .
           </p>
         </div>
       </section>

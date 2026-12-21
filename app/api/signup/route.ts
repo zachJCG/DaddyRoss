@@ -26,8 +26,16 @@ async function readBody(req: NextRequest): Promise<{ data: Record<string, unknow
   return { data, isForm: true };
 }
 
+/** SIGNUP_PROVIDER wins; otherwise use whichever credential is present. */
+function providerName() {
+  if (process.env.SIGNUP_PROVIDER) return process.env.SIGNUP_PROVIDER;
+  if (process.env.RESEND_API_KEY) return "resend";
+  if (process.env.SIGNUP_WEBHOOK_URL) return "webhook";
+  return undefined;
+}
+
 async function deliver(s: Signup, id: string) {
-  const provider = process.env.SIGNUP_PROVIDER;
+  const provider = providerName();
   const payload = { id, submittedAt: new Date().toISOString(), typeLabel: SIGNUP_TYPES[s.type], ...s };
 
   if (provider === "webhook") {
@@ -44,18 +52,24 @@ async function deliver(s: Signup, id: string) {
   }
 
   if (provider === "resend") {
+    // The inbox lives in Vercel's env (SIGNUP_NOTIFY_EMAIL), not in this public repo.
     const key = process.env.RESEND_API_KEY;
     const to = process.env.SIGNUP_NOTIFY_EMAIL;
     if (!key || !to) throw new Error("RESEND_API_KEY or SIGNUP_NOTIFY_EMAIL not set");
-    const from = process.env.SIGNUP_FROM_EMAIL ?? "Ross Widenor Site <onboarding@resend.dev>";
+    // Resend's shared test sender only delivers to the Resend account's own address.
+    // Once the campaign domain is verified in Resend, set SIGNUP_FROM_EMAIL to an address on it.
+    const from = process.env.SIGNUP_FROM_EMAIL ?? "Ross Widenor for Mayor <onboarding@resend.dev>";
     const lines = [
-      `Type: ${payload.typeLabel}`,
+      `${payload.typeLabel} — from the Get Involved form`,
+      "",
       `Name: ${s.firstName} ${s.lastName}`,
       `Email: ${s.email ?? "—"}`,
       `Phone: ${s.phone ?? "—"}`,
       `Address: ${s.address ?? "—"}`,
       `ZIP: ${s.zip}`,
       `Message: ${s.message ?? "—"}`,
+      "",
+      s.email ? "Reply to this email to answer them directly." : "No email given; use the phone number above.",
       `Request ID: ${id}`,
     ];
     const r = await fetch("https://api.resend.com/emails", {
@@ -64,13 +78,20 @@ async function deliver(s: Signup, id: string) {
       body: JSON.stringify({
         from,
         to: to.split(",").map((t) => t.trim()),
-        reply_to: s.email,
-        subject: `New signup: ${payload.typeLabel} — ${s.firstName} ${s.lastName}`,
+        reply_to: s.email ? [s.email] : undefined,
+        subject: `${payload.typeLabel}: ${s.firstName} ${s.lastName}`,
         text: lines.join("\n"),
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!r.ok) throw new Error(`resend ${r.status}`);
+    if (!r.ok) {
+      // Log Resend's error name only (e.g. validation_error); its message can contain an address.
+      const name = await r
+        .json()
+        .then((j: { name?: string }) => j.name ?? "")
+        .catch(() => "");
+      throw new Error(`resend ${r.status} ${name}`.trim());
+    }
     return;
   }
 

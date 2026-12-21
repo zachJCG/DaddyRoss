@@ -4,11 +4,11 @@
    only campaign colors can be used. */
 @theme {
   --color-*: initial;
-  --color-teal: #1E9E99;   /* Falls Teal: backgrounds, rules */
+  --color-teal: #1E9E99;   /* Falls Teal: hero field, rules, accents */
   --color-navy: #0F3554;   /* Deep Water: text, dark sections, river base */
-  --color-river: #1E6FAE;  /* River Blue: accent */
+  --color-river: #1E6FAE;  /* River Blue: links, small accent text on light */
   --color-foam: #BFE6E2;   /* Seafoam: light accent on teal/navy */
-  --color-paper: #F8F6F1;  /* Paper: light sections */
+  --color-paper: #F8F6F1;  /* Paper: page background */
   --color-sun: #F4B63F;    /* Sun: donate buttons ONLY */
   --color-slate: #4A6072;  /* secondary body text on light */
   --color-white: #FFFFFF;
@@ -16,48 +16,234 @@
   --color-current: currentColor;
 
   --font-sans: var(--font-outfit), system-ui, sans-serif;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  :root {
+    --header-h: 4rem;
   }
-  body { @apply bg-paper text-navy font-sans antialiased; font-size: 1.125rem; line-height: 1.6; }
-  :focus-visible { outline: 3px solid var(--color-river); outline-offset: 3px; border-radius: 4px; }
-  .bg-navy :focus-visible, .bg-teal :focus-visible { outline-color: var(--color-sun); }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* No global smooth scrolling: browsers apply it to Back/Forward restoration too,
+       which glides the whole page from the top. Anchors still clear the sticky header. */
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  body {
+    @apply bg-paper font-sans text-navy antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  @media (min-width: 40rem) {
+    body { font-size: 1.125rem; }
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd, figcaption, blockquote { text-wrap: pretty; }
+
+  ::selection { background-color: var(--color-foam); color: var(--color-navy); }
+
+  :focus-visible { outline: 2px solid var(--color-river); outline-offset: 3px; border-radius: 0.375rem; }
+  .bg-navy :focus-visible,
+  .bg-teal :focus-visible,
+  .site-menu :focus-visible { outline-color: var(--color-sun); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .section { @apply py-16 sm:py-24; }
+  .wrap { @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8 lg:px-10; }
+  .section { @apply py-20 sm:py-24 lg:py-28; }
 
-  /* Section labels: teal rule + tracked caps (River Blue text on light for AA contrast) */
-  .label { @apply mb-4 flex items-center gap-3 text-sm font-medium uppercase tracking-[0.24em] text-river; }
-  .label::before { content: ""; @apply inline-block h-[3px] w-8 rounded-full bg-teal; }
-  .label-light { @apply text-foam; }
+  /* Tracked caps, used sparingly (page context, small labels). River on light for AA contrast. */
+  .eyebrow { @apply text-[0.8125rem] font-medium uppercase leading-none tracking-[0.24em] text-river; }
+  .eyebrow-light { @apply text-foam; }
 
-  .h2 { @apply font-bold leading-[1.08] tracking-[-0.01em] text-[clamp(2rem,5vw,3.5rem)]; }
-  .lead { @apply text-xl text-slate; }
-  .caps { @apply font-medium uppercase; }
+  .h1 { @apply text-[clamp(2.75rem,7.5vw,5rem)] font-bold leading-[0.98] tracking-[-0.035em]; }
+  .h2 { @apply text-[clamp(2.125rem,4.6vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em]; }
+  .h3 { @apply text-[1.375rem] font-bold leading-tight tracking-[-0.015em] sm:text-[1.5rem]; }
+  .lead { @apply text-[1.1875rem] leading-[1.55] text-slate sm:text-[1.3125rem]; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-6 py-3.5 text-base font-bold leading-none no-underline transition hover:-translate-y-px; }
-  .btn-sm { @apply px-4 py-2.5 text-[0.95rem]; }
+  /* Buttons */
+  .btn {
+    @apply inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-base font-medium leading-none whitespace-nowrap select-none;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease-smooth);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { @apply h-10 px-4 text-[0.9375rem]; }
+  .btn-lg { @apply h-14 px-7 text-[1.0625rem]; }
+
   /* Sun is for donate buttons only */
-  .btn-donate { @apply bg-sun text-navy hover:brightness-105; }
-  .btn-outline-white { @apply border-white text-white hover:bg-white hover:text-navy; }
-  .btn-outline-navy { @apply border-navy text-navy hover:bg-navy hover:text-white; }
-  .btn-navy { @apply bg-navy text-white hover:bg-river; }
+  .btn-donate { @apply bg-sun text-navy; }
+  .btn-donate:hover { background-color: color-mix(in oklab, var(--color-sun), white 24%); }
+  /* The sun arrow on donor circle tiles (the tile is the link). */
+  .donate-dot { @apply bg-sun text-navy; transition: background-color 0.2s; }
+  .group:hover .donate-dot { background-color: color-mix(in oklab, var(--color-sun), white 24%); }
+  .btn-primary { @apply bg-navy text-white; }
+  .btn-primary:hover { background-color: var(--color-river); }
+  .btn-secondary { @apply text-navy; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-navy) 24%, transparent); }
+  .btn-secondary:hover { background-color: color-mix(in oklab, var(--color-navy) 5%, transparent); box-shadow: inset 0 0 0 1.5px var(--color-navy); }
+  .btn-light { @apply bg-white text-navy; }
+  .btn-light:hover { background-color: var(--color-foam); }
+  .btn-outline-light { @apply text-white; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45); }
+  .btn-outline-light:hover { background-color: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1.5px var(--color-white); }
 
-  .card { @apply rounded-[20px] bg-white p-7 shadow-[0_1px_2px_rgba(15,53,84,.06),0_14px_32px_-20px_rgba(15,53,84,.3)]; }
+  /* Arrows that lean into the hover */
+  .nudge { transition: transform 0.2s var(--ease-smooth); }
+  :is(a, button):hover > .nudge,
+  .group:hover .nudge { transform: translateX(3px); }
+  :is(a, button):hover > .nudge-up,
+  .group:hover .nudge-up { transform: translate(2px, -2px); }
 
+  /* Inline links */
+  .link {
+    color: var(--color-river);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    transition: text-decoration-color 0.2s, color 0.2s;
+  }
+  .link:hover { text-decoration-color: currentColor; }
+  .link-light { color: var(--color-white); }
+
+  /* Desktop nav: underline grows in on hover and marks the current page */
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: color-mix(in oklab, var(--color-navy) 78%, transparent);
+    transition: color 0.2s;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.1rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-teal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease-smooth);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] { color: var(--color-navy); }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+  /* Mobile menu: a native popover (works without JavaScript; Escape and tapping
+     outside close it). components/MenuCloser.tsx closes it on route change. */
+  .site-menu {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-navy);
+    color: var(--color-white);
+    opacity: 0;
+    translate: 0 -0.75rem;
+    transition:
+      opacity 0.22s var(--ease-smooth),
+      translate 0.22s var(--ease-smooth),
+      overlay 0.22s allow-discrete,
+      display 0.22s allow-discrete;
+  }
+  .site-menu:popover-open { opacity: 1; translate: 0 0; }
+  @starting-style {
+    .site-menu:popover-open { opacity: 0; translate: 0 -0.75rem; }
+  }
+  .site-menu::backdrop { background: transparent; }
+  @media (max-width: 47.99rem) {
+    html:has(.site-menu:popover-open) { overflow: hidden; }
+  }
+  @media (min-width: 48rem) {
+    .site-menu { display: none !important; }
+  }
+  @supports not selector(:popover-open) {
+    .site-menu { display: none; }
+  }
+  .menu-toggle .icon-close { display: none; }
+  html:has(.site-menu:popover-open) .menu-toggle .icon-open { display: none; }
+  html:has(.site-menu:popover-open) .menu-toggle .icon-close { display: block; }
+  /* Older browsers without popover support get a link to the footer navigation instead. */
+  .menu-fallback { display: none; }
+  @supports not selector(:popover-open) {
+    .menu-toggle { display: none !important; }
+    .menu-fallback { display: inline-flex; }
+  }
+
+  /* Experience timeline: vertical on phones, horizontal from lg. */
+  .timeline > li { position: relative; padding-left: 2rem; }
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 0.75rem;
+    bottom: -2.5rem;
+    width: 1px;
+    background: color-mix(in oklab, var(--color-navy) 16%, transparent);
+  }
+  .timeline > li:last-child::before { display: none; }
+  .timeline > li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.42rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--color-teal);
+    box-shadow: 0 0 0 4px var(--timeline-bg, var(--color-white));
+  }
+  @media (min-width: 64rem) {
+    .timeline > li { padding-left: 0; padding-top: 2.25rem; }
+    .timeline > li::before { left: 0; right: -2.5rem; top: 5px; bottom: auto; width: auto; height: 1px; }
+    .timeline > li:last-child::before { display: block; right: 0; }
+    .timeline > li::after { top: 0; }
+  }
+
+  /* Page enter on client-side navigation (app/template.tsx). */
+  .page-in { animation: page-in 0.34s var(--ease-smooth) both; }
+
+  /* Forms */
+  .field { @apply grid content-start gap-2; }
+  .field > label,
+  .field > legend { @apply text-[0.9375rem] font-medium; }
+  .input {
+    @apply w-full rounded-xl bg-white px-4 py-3 text-base text-navy placeholder:text-slate/60;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-navy) 20%, transparent);
+    transition: box-shadow 0.15s;
+  }
+  .input:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-navy) 40%, transparent); }
+  .input:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-river), 0 0 0 4px color-mix(in oklab, var(--color-river) 16%, transparent);
+  }
+  .input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--color-river); }
+
+  /* Unwritten copy (TODO(ross):), shown on previews only */
   .todo { @apply rounded-xl border-2 border-dashed border-sun bg-sun/10 px-4 py-3 text-base text-navy; }
+}
 
-  .prose-rw p + p { @apply mt-4; }
-  .prose-rw a { @apply font-medium text-river underline underline-offset-2; }
-
-  .field { @apply flex flex-col gap-1.5; }
-  .field label, .field legend { @apply text-base font-medium; }
-  .input { @apply w-full rounded-xl border-2 border-navy/20 bg-white px-4 py-3 text-base text-navy placeholder:text-slate/70 focus:border-river focus:outline-none; }
+@keyframes page-in {
+  from { opacity: 0; translate: 0 8px; }
 }

@@ -1,18 +1,16 @@
 import { site } from "@/content/site";
 
+/** Ross's path to Council, oldest first. Vertical timeline on phones, three columns from lg. */
 export default function Experience() {
   return (
-    <ol className="mt-10 grid items-start gap-6 lg:grid-cols-3">
-      {site.experience.map((e, i) => (
-        <li key={e.role} className="card relative border-t-[6px] border-teal">
-          <span className="text-sm font-medium uppercase tracking-[0.2em] text-river">
-            {String(i + 1).padStart(2, "0")} · {e.when}
-          </span>
-          <h3 className="mt-2 text-2xl font-bold leading-tight">{e.role}</h3>
-          <ul className="mt-4 grid gap-3">
+    <ol className="timeline grid gap-y-10 lg:grid-cols-3 lg:gap-x-10">
+      {site.experience.map((e) => (
+        <li key={e.role}>
+          <p className="text-[0.9375rem] font-medium text-river">{e.when}</p>
+          <h3 className="h3 mt-1">{e.role}</h3>
+          <ul className="mt-4 grid list-disc gap-2.5 pl-5 text-base text-slate marker:text-teal">
             {e.points.map((p) => (
-              <li key={p} className="flex gap-3 text-base text-slate">
-                <span aria-hidden="true" className="mt-[0.75em] h-[3px] w-4 shrink-0 rounded-full bg-teal" />
+              <li key={p} className="pl-1">
                 {p}
               </li>
             ))}

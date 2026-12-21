@@ -26,14 +26,17 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#1E9E99" };
+// Matches the sticky header, so the phone's browser bar blends into it.
+export const viewport: Viewport = { themeColor: "#F8F6F1" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={outfit.variable}>
       <body className="flex min-h-dvh flex-col">
         <Header />
-        <main id="main" className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <Footer />
         <Analytics />
       </body>

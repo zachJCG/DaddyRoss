@@ -4,10 +4,17 @@
  *
  * Search for "TODO(ross):" to find copy that still needs Ross's own words.
  * Never invent policy positions, endorsements, dates or biography facts.
+ *
+ * Sources:
+ * - Ross's website input (Dec 2026): Why I'm running, the three value paragraphs,
+ *   Park Board and Council edits, photos, captions and contact email.
+ * - City bio, used on /about: https://munroefalls.com/201/Ross-Widenor
+ * - Ross's newsletter, Dec 30, 2025: the record on /about.
  */
 import brand from "../brand/brand.json";
 
 export type DonorCircle = { amount: number; name: string; note?: string };
+export type Photo = { src: string; w: number; h: number; alt: string; caption?: string; position?: string };
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -23,59 +30,69 @@ export const site = {
   disclaimer: brand.disclaimer,
   disclaimerConfirmed: brand.disclaimerConfirmed,
   donorCircles: brand.donorCircles as DonorCircle[],
+  email: "electrosswidenor@gmail.com",
 
   title: "Ross Widenor for Mayor of Munroe Falls",
   description: `Ross Widenor for Mayor of Munroe Falls, Ohio. ${brand.values.join(", ").replace(/, ([^,]*)$/, " and $1")}.`,
 
-  /** Stated as his current role only. */
-  currentRole: "Munroe Falls City Council, Ward 1",
+  /** His current roles, per the City of Munroe Falls council page. */
+  currentRole: "Council President and Ward 1 Council Member",
+  currentBody: "Munroe Falls City Council",
 
   nav: [
     { href: "/about", label: "About" },
     { href: "/values", label: "Values" },
     { href: "/news", label: "Newsletter" },
-    { href: "/get-involved", label: "Get Involved" },
+    { href: "/get-involved", label: "Get involved" },
   ],
 
+  /** In Ross's words. Shown as a large opening line, then the rest. */
   why: {
-    heading: "Why I'm running",
-    body: "TODO(ross): A short paragraph, in Ross's own words, on why he's running for mayor.",
+    heading: "Why I’m running",
+    lead: "I first got involved with city government after hearing the community call for two things: younger, fresher leadership and analytical, data-driven decision-making.",
+    body: "Through 4 years on the Parks and Rec Board and 5 years on Council, I’ve worked to implement ways to run City business more efficiently, set our sights on the long term, and strengthen our ways of getting input from residents. Now, I’m looking to continue using my future-focused mindset and operational excellence skills on the administration side, leading the City to its bright future!",
   },
 
-  /** One entry per value, in brand order. */
+  /** One entry per value, in brand order. In Ross's words; shown on the home page and /values. */
   valueDetails: {
     Equality: {
-      summary: "TODO(ross): One or two sentences on what equality means for Munroe Falls.",
-      points: [] as string[],
+      text: "It’s important to me to make sure Munroe Falls is a great place to live for everyone, regardless of their background. That’s why I’ve worked to implement community feedback tools that get statistically backed input from residents beyond the loudest few voices. And in a state where the legislature has made it a priority to alienate specific groups of Ohioans, I’ve championed legislation to make it clear that Munroe Falls is welcoming to all.",
     },
     Transparency: {
-      summary: "TODO(ross): One or two sentences on what transparency means for Munroe Falls.",
-      points: [] as string[],
+      text: "For years, I’ve kept a commitment to sharing with you what went on in our Council meetings, available direct to your inbox the same night. Democracy depends on an informed public, so I make it a priority to let you know what we’re discussing, along with the context and reasons in the background.",
+      link: { label: "Get the council recaps", href: "https://rossmunroefalls.substack.com/subscribe" },
     },
     Sustainability: {
-      summary: "TODO(ross): One or two sentences on what sustainability means for Munroe Falls.",
-      points: [] as string[],
+      text: "My definition of Sustainability is making the right decisions today to make sure you’re still thriving tomorrow. With energy prices projected to continue shooting upward, I’m working to put the right tools into place to protect the City from risks in the energy market, protecting us from future costs while making sure we can continue to deliver top-tier safety and operational services.",
     },
-  } as Record<string, { summary: string; points: string[] }>,
+  } as Record<string, { text: string; link?: { label: string; href: string } }>,
 
   /** Photos live in brand/photos/ and are served at /brand/photos/. */
   photos: {
-    headshot: { src: "/brand/photos/headshot.jpg", w: 960, h: 957, alt: "Ross Widenor" },
+    headshot: { src: "/brand/photos/headshot.jpg", w: 960, h: 957, alt: "Ross Widenor", position: "50% 30%" },
     councilDesk: {
       src: "/brand/photos/council-desk.jpg",
       w: 1066,
       h: 1600,
       alt: "Ross Widenor at his seat in Munroe Falls City Council chambers",
+      position: "50% 100%",
     },
-    community: {
-      src: "/brand/photos/council-community-energy.jpg",
+    /** Ross asked for this one in place of the community energy group photo. */
+    bulldogs: {
+      src: "/brand/photos/community-smf-bulldogs.jpg",
       w: 1600,
-      h: 984,
-      alt: "Ross Widenor, seated at the council dais, holding a sign reading “We support community energy” with residents standing behind him",
-      caption: "Ross with residents supporting community energy at a Munroe Falls City Council meeting.",
+      h: 1200,
+      alt: "Ross Widenor, far right, standing with five people in a gym under a Stow-Munroe Falls Bulldogs sign",
+    },
+    /** Cropped from the community energy photo so it's just Ross (his request). */
+    energy: {
+      src: "/brand/photos/ross-community-energy.jpg",
+      w: 398,
+      h: 497,
+      alt: "Ross Widenor at his council seat, smiling and holding a sign that reads “We support community energy”",
     },
     casual: { src: "/brand/photos/portrait-casual.jpg", w: 960, h: 958, alt: "Ross Widenor" },
-  },
+  } satisfies Record<string, Photo>,
 
   /** "Out in the community" gallery on the home page. Captions describe only what's in the photo. */
   gallery: [
@@ -94,17 +111,18 @@ export const site = {
       caption: "At a Plumbers & Pipefitters Local 219 event.",
     },
     {
-      src: "/brand/photos/community-rooftop.jpg",
-      w: 1600,
+      src: "/brand/photos/community-veterans-day.jpg",
+      w: 1423,
       h: 1600,
-      alt: "Ross Widenor smiling in a selfie with a friend on a sunny rooftop patio",
-      caption: "Out in the community.",
+      alt: "Ross Widenor taking a selfie on a residential street, holding a bundle of small American flags",
+      caption: "Getting the neighborhood ready for Veterans Day.",
+      position: "50% 30%",
     },
-  ],
+  ] as Photo[],
 
   /**
-   * Experience, oldest first. From Ross's discovery call and his Dec 30, 2025
-   * newsletter. Don't add anything that isn't in one of those.
+   * Experience, oldest first. From Ross's discovery call, his Dec 30, 2025
+   * newsletter and his website input. Don't add anything that isn't in one of those.
    */
   experience: [
     {
@@ -113,19 +131,20 @@ export const site = {
       points: ["Built a critical-thinking and strategic-planning skill set in engineering and project-management roles in the private sector."],
     },
     {
-      when: "Park Board",
+      when: "Four years",
       role: "Munroe Falls Park Board",
       points: [
-        "Helped get the city's veterans memorial rehabilitated.",
-        "Got involved in city operations — the path that led to Council.",
+        "Helped get the city’s veterans memorial rehabilitated.",
+        "Came to love working with the City to bring programming to residents, getting them closer to nature and one another.",
+        "Served as Chair of the Board for three years.",
       ],
     },
     {
       when: "2022 – today",
       role: "City Council, Ward 1",
       points: [
-        "Council President in 2024; started a strategic plan framework to shift the city toward forward-thinking, long-term planning.",
-        "Partnered with Power a Clean Future Ohio to set the city's emissions target — 40% by 2035 vs. 2021 — passed in 2023.",
+        "Council President since 2024; started a strategic plan framework to shift the city toward forward-thinking, long-term planning.",
+        "Partnered with Power a Clean Future Ohio to set the city’s emissions target — 40% by 2035 vs. 2021 — passed in 2023.",
         "Passed an ordinance with more detailed bid-award criteria for city contract work, with the Central Midwest Carpenters Union.",
         "Re-elected to a second term starting January 2026.",
       ],
@@ -133,18 +152,24 @@ export const site = {
   ],
 
   about: {
-    bio: "TODO(ross): Bio in Ross's own words — background, family, how long in Munroe Falls.",
+    /** From the City of Munroe Falls council page, as Ross asked. */
+    bio: [
+      "Ross grew up in a small town in southwest PA, and studied chemical engineering at Case Western Reserve University, where he met his husband, Anthony. After completing his master’s degree, he began his career at Bridgestone Americas in Akron, where he interned as an undergrad. He and Anthony rented an apartment in Stow for a few years until they bought their forever home in Munroe Falls in 2017.",
+      "Upon moving to the city, he was appointed to the Park Board, which replaced his previous role as the Stow representative on the board of Akron Metro. He served as chair for three years, and led the memorial brick sale fundraiser for the Veteran’s Memorial maintenance and improvement project.",
+      "After 12 years at Bridgestone, supporting teams in Materials Science, Open Innovation, Strategic Planning, and Sustainability, Ross departed from corporate life and now works as an independent consultant.",
+      "In his free time, you’ll find Ross at the gym, playing video games, strolling a trail through a park with Anthony, or playing board games with friends. He is also involved with his church, Christ Episcopal in Kent, where he sings in the choir and is a lector and Eucharistic minister. He believes that, having been given so much in life, he has a duty to work to make life better for others, and strives to work with the rest of City Council to do just that!",
+    ],
     teaser:
-      "Ross serves on Munroe Falls City Council for Ward 1. He came to city government through the Park Board, bringing an engineering and project-management background to long-term planning for the city.",
+      "Ross is Council President and represents Ward 1 on Munroe Falls City Council. He came to city government through the Park Board, bringing an engineering and project-management background to long-term planning for the city.",
     /**
-     * From Ross's own newsletter (Across from Ross, Dec 30, 2025). Every line here
-     * is stated in that post — keep it that way.
+     * From Ross's own newsletter (Across from Ross, Dec 30, 2025), with his
+     * edits. Keep every line traceable to one of those.
      */
     record: [
       "Got involved in city operations through the Park Board, where he helped get the veterans memorial rehabilitated.",
       "Joined City Council in 2022.",
-      "Partnered with Power a Clean Future Ohio to set the city's emissions reduction target — 40% by 2035 vs. 2021 — which passed in 2023.",
-      "Served as Council President in 2024 and started work on a strategic plan framework for the city.",
+      "Partnered with Power a Clean Future Ohio to set the city’s emissions reduction target — 40% by 2035 vs. 2021 — which passed in 2023.",
+      "Serving as Council President since 2024; started work on a strategic plan framework for the city.",
       "Worked with the Central Midwest Carpenters Union in 2024 to pass an ordinance with more detailed bid-award criteria for city contract work.",
       "Began a second term on Council in January 2026.",
     ],
@@ -155,7 +180,6 @@ export const site = {
       date: "2025-12-30",
     },
     quote: "Our future is bright!",
-    contact: "TODO(ross): Campaign email address for questions.",
   },
 
   newsletter: {
@@ -189,7 +213,12 @@ export const site = {
 
   getInvolved: {
     intro:
-      "Put up a yard sign, knock a few doors, or host neighbors for a conversation with Ross. Tell us how you'd like to help.",
+      "Put up a yard sign, knock a few doors, or host neighbors for a conversation with Ross. Tell us how you’d like to help.",
+    actions: [
+      { type: "volunteer", title: "Volunteer", text: "Knock doors, drop literature, or help at events." },
+      { type: "yard-sign", title: "Get a yard sign", text: "Show your support with a sign for any address in Munroe Falls." },
+      { type: "host", title: "Host a meet-and-greet", text: "Invite your neighbors over for a conversation with Ross." },
+    ],
   },
 
   /** Election date — leave null until confirmed. */
@@ -205,3 +234,6 @@ export function donateLink(c?: DonorCircle) {
 }
 
 export const isTodo = (s: string) => s.startsWith("TODO(ross):");
+
+/** TODO(ross) placeholders show on previews and locally, never on the production site. */
+export const showTodos = process.env.VERCEL_ENV !== "production";

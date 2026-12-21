@@ -6,13 +6,16 @@ export const metadata: Metadata = { title: "Thank You", robots: { index: false }
 
 export default function Thanks() {
   return (
-    <>
-      <PageHeader label="Get Involved" title="Thank you!" lead="We got your note. Someone from the campaign will be in touch soon." />
-      <section className="section bg-paper">
-        <div className="wrap">
-          <Link href="/" className="btn btn-navy">Back to Home</Link>
-        </div>
-      </section>
-    </>
+    <PageHeader
+      label="Get involved"
+      title="Thank you!"
+      lead="We got your note. Someone from the campaign will be in touch soon."
+    >
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Link href="/" className="btn btn-primary">
+          Back to the home page
+        </Link>
+      </div>
+    </PageHeader>
   );
 }

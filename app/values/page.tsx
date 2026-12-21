@@ -1,43 +1,59 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { site } from "@/content/site";
 import PageHeader from "@/components/PageHeader";
-import Copy from "@/components/Copy";
+import ExternalLink from "@/components/ExternalLink";
+import DonateButton from "@/components/DonateButton";
 
 export const metadata: Metadata = { title: "Values", description: `${site.valuesLine}: what Ross Widenor stands for.` };
 
 export default function Values() {
   return (
     <>
-      <PageHeader label="Values" title={site.values.join(" · ")} />
-      {site.values.map((v, i) => {
+      <PageHeader
+        label="Values"
+        title={site.values.map((v) => (
+          <span key={v} className="block">
+            {v}.
+          </span>
+        ))}
+        titleClassName="text-[clamp(2.25rem,7vw,5rem)]"
+        lead="In Ross’s own words."
+      />
+      {site.values.map((v) => {
         const d = site.valueDetails[v];
         return (
-          <section key={v} id={v.toLowerCase()} className={`section scroll-mt-16 ${i % 2 ? "bg-white" : "bg-paper"}`}>
-            <div className="wrap grid gap-8 md:grid-cols-[1fr_1.6fr]">
-              <div>
-                <p className="label">0{i + 1}</p>
-                <h2 className="h2">{v}</h2>
-              </div>
-              <div>
-                <Copy text={d.summary} className="lead" />
-                {d.points.length > 0 && (
-                  <>
-                    <h3 className="mt-10 text-xl font-bold">What this means for Munroe Falls</h3>
-                    <ul className="mt-4 grid gap-3">
-                      {d.points.map((p) => (
-                        <li key={p} className="flex gap-4">
-                          <span aria-hidden="true" className="mt-[0.8em] h-[3px] w-6 shrink-0 rounded-full bg-teal" />
-                          {p}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+          <section key={v} id={v.toLowerCase()} aria-labelledby={`${v.toLowerCase()}-title`} className="section border-b border-navy/10">
+            <div className="wrap grid gap-6 lg:grid-cols-12 lg:gap-16">
+              <h2 id={`${v.toLowerCase()}-title`} className="h2 flex items-center gap-4 self-start lg:col-span-4">
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-teal" />
+                {v}
+              </h2>
+              <div className="lg:col-span-8">
+                <p className="text-[clamp(1.25rem,2.2vw,1.625rem)] leading-[1.5]">{d.text}</p>
+                {d.link && (
+                  <ExternalLink href={d.link.href} className="link mt-6 inline-flex items-center gap-1.5">
+                    {d.link.label}
+                  </ExternalLink>
                 )}
               </div>
             </div>
           </section>
         );
       })}
+      <section aria-labelledby="values-cta" className="section">
+        <div className="wrap flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <h2 id="values-cta" className="h2 max-w-2xl">
+            Share these values? Join the campaign.
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <DonateButton size="lg" />
+            <Link href="/get-involved" className="btn btn-lg btn-primary">
+              Volunteer
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,23 +1,33 @@
-import Link from "next/link";
 import { site } from "@/content/site";
-import Copy from "./Copy";
+import ExternalLink from "./ExternalLink";
 
+/** The three values in Ross's words, side by side from md. */
 export default function ValuesRow() {
   return (
-    <ol className="mt-10 grid gap-6 md:grid-cols-3">
-      {site.values.map((v, i) => (
-        <li key={v} className="card border-t-[6px] border-teal">
-          <span className="block font-medium tracking-[0.2em] text-river" aria-hidden="true">
-            0{i + 1}
-          </span>
-          <h3 className="mt-3 text-[1.75rem] font-bold leading-tight">
-            <Link href={`/values#${v.toLowerCase()}`} className="hover:text-river">
+    <div className="grid border-t border-navy/15 md:grid-cols-3">
+      {site.values.map((v, i) => {
+        const d = site.valueDetails[v];
+        return (
+          <article
+            key={v}
+            aria-labelledby={`value-${v.toLowerCase()}`}
+            className={`border-b border-navy/15 py-9 md:border-b-0 md:py-10 ${
+              i === 0 ? "md:pr-8" : "md:border-l md:px-8"
+            } ${i === site.values.length - 1 ? "md:pr-0" : ""}`}
+          >
+            <h3 id={`value-${v.toLowerCase()}`} className="flex items-center gap-3 text-[1.75rem] font-bold leading-tight tracking-[-0.02em]">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-teal" />
               {v}
-            </Link>
-          </h3>
-          <Copy text={site.valueDetails[v].summary} className="mt-3 text-slate" />
-        </li>
-      ))}
-    </ol>
+            </h3>
+            <p className="mt-4 text-slate">{d.text}</p>
+            {d.link && (
+              <ExternalLink href={d.link.href} className="link mt-5 inline-flex items-center gap-1.5">
+                {d.link.label}
+              </ExternalLink>
+            )}
+          </article>
+        );
+      })}
+    </div>
   );
 }

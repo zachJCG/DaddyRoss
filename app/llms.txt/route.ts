@@ -21,6 +21,10 @@ export function GET() {
 - [Donate](/donate): ${site.donateUrl}
 - [Get Involved](/get-involved)
 - [Newsletter](/news): ${site.newsletter.url}
+
+## Contact
+
+- Email: ${site.email}
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

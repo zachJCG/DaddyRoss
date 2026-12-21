@@ -4,6 +4,7 @@ import { site } from "@/content/site";
 import { brandFiles, inDir, stem, humanSize, titleFromStem, trimSize, type BrandFile } from "@/lib/brandFiles";
 import Logo from "@/components/Logo";
 import CopyButton from "@/components/CopyButton";
+import ExternalLink from "@/components/ExternalLink";
 
 export const metadata: Metadata = {
   title: "Brand Kit",
@@ -33,7 +34,7 @@ function tileBg(name: string) {
 
 function Dl({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} download className="rounded-full border-2 border-navy/15 px-3 py-1 text-sm font-bold hover:border-river hover:text-river">
+    <a href={href} download className="rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset ring-navy/15 transition-colors hover:text-river hover:ring-river">
       {children}
     </a>
   );
@@ -56,7 +57,7 @@ function Thumb({ f }: { f: BrandFile }) {
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="scroll-mt-20 text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold">
+    <h2 id={id} className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-bold tracking-[-0.02em]">
       {children}
     </h2>
   );
@@ -92,25 +93,25 @@ export default function BrandPage() {
 
   return (
     <>
-      <section className="bg-paper pb-12 pt-14 sm:pt-20">
+      <section className="pb-12 pt-14 sm:pt-20">
         <div className="wrap">
           <Logo width={260} className="h-auto w-[240px] sm:w-[280px]" />
-          <h1 className="mt-10 text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-none">Brand Kit</h1>
+          <h1 className="h1 mt-10">Brand kit</h1>
           <p className="lead mt-5 max-w-2xl">
             Everything you need to make campaign materials that look right — logos, colors, type, print pieces and social graphics.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/brand/ross-widenor-brand-kit.zip" download className="btn btn-navy">
+            <a href="/brand/ross-widenor-brand-kit.zip" download className="btn btn-primary">
               Download Full Kit (.zip{zip ? `, ${humanSize(zip.bytes)}` : ""})
             </a>
-            <a href="/brand/README.md" className="btn btn-outline-navy">README</a>
-            <a href="/brand/brand.json" className="btn btn-outline-navy">brand.json</a>
+            <a href="/brand/README.md" className="btn btn-secondary">README</a>
+            <a href="/brand/brand.json" className="btn btn-secondary">brand.json</a>
           </div>
           <nav aria-label="Brand kit sections" className="mt-10">
             <ul className="flex flex-wrap gap-2">
               {toc.map(([id, label]) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-medium shadow-sm hover:text-river">
+                  <a href={`#${id}`} className="block rounded-full bg-white px-4 py-1.5 text-sm font-medium ring-1 ring-inset ring-navy/10 transition-colors hover:text-river">
                     {label}
                   </a>
                 </li>
@@ -120,7 +121,7 @@ export default function BrandPage() {
         </div>
       </section>
 
-      <div className="bg-white">
+      <div className="border-t border-navy/10">
         <div className="wrap grid gap-20 py-16 sm:py-24">
           {/* Logos */}
           <section aria-labelledby="logos">
@@ -174,20 +175,20 @@ export default function BrandPage() {
             <H2 id="type">Type</H2>
             <p className="mt-2 max-w-3xl text-slate">
               Outfit for everything — free under the SIL Open Font License on{" "}
-              <a href="https://fonts.google.com/specimen/Outfit" className="font-medium text-river underline underline-offset-2">Google Fonts</a> and Adobe Fonts.
+              <ExternalLink href="https://fonts.google.com/specimen/Outfit" arrow={false} className="link">Google Fonts</ExternalLink> and Adobe Fonts.
             </p>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <div className="rounded-xl bg-paper p-6">
+              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-5xl font-bold leading-none">Aa</p>
                 <p className="mt-4 font-bold">Bold 700</p>
                 <p className="text-base text-slate">Names and headlines</p>
               </div>
-              <div className="rounded-xl bg-paper p-6">
+              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl font-medium uppercase leading-none tracking-[0.3em]">Tracked</p>
                 <p className="mt-6 font-bold">Medium 500</p>
                 <p className="text-base text-slate">Tracked caps labels (0.25–0.48 em)</p>
               </div>
-              <div className="rounded-xl bg-paper p-6">
+              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl leading-snug">Body text reads easily.</p>
                 <p className="mt-4 font-bold">Regular 400</p>
                 <p className="text-base text-slate">Body text and disclaimers</p>
@@ -254,7 +255,7 @@ export default function BrandPage() {
             <ul className="mt-6 flex flex-wrap gap-3">
               {Object.entries(express).map(([k, url]) => (
                 <li key={k}>
-                  <a href={url} className="btn btn-outline-navy">{k[0].toUpperCase() + k.slice(1)} Kit in Adobe Express</a>
+                  <ExternalLink href={url} className="btn btn-secondary">{k[0].toUpperCase() + k.slice(1)} kit in Adobe Express</ExternalLink>
                 </li>
               ))}
             </ul>

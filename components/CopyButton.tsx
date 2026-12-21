@@ -13,7 +13,7 @@ export default function CopyButton({ value, label }: { value: string; label?: st
           setTimeout(() => setDone(false), 1500);
         } catch {}
       }}
-      className="rounded-full border-2 border-navy/15 px-3 py-1 text-sm font-medium hover:border-river hover:text-river"
+      className="rounded-full px-3 py-1 text-sm font-medium tabular-nums ring-1 ring-inset ring-navy/15 transition-colors hover:text-river hover:ring-river"
       aria-label={`Copy ${label ?? value}`}
     >
       <span aria-live="polite">{done ? "Copied" : value}</span>

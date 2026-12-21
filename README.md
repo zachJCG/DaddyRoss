@@ -27,12 +27,14 @@ npm run build
 
    | Name | Value |
    |---|---|
-   | `SIGNUP_PROVIDER` | `webhook` or `resend` |
-   | `SIGNUP_WEBHOOK_URL` | Zapier / Make / Apps Script URL (webhook) |
-   | `RESEND_API_KEY`, `SIGNUP_NOTIFY_EMAIL`, `SIGNUP_FROM_EMAIL` | for `resend` only |
+   | `SIGNUP_PROVIDER` | `resend` (set) or `webhook`. If unset, the form uses whichever of `RESEND_API_KEY` / `SIGNUP_WEBHOOK_URL` is present |
+   | `SIGNUP_NOTIFY_EMAIL` | Inbox that gets each Get Involved submission (set in Vercel; kept out of this public repo) |
+   | `RESEND_API_KEY` | From resend.com → API Keys. Until a campaign domain is verified in Resend, the Resend account must be registered to the `SIGNUP_NOTIFY_EMAIL` address — Resend's test sender only delivers to the account owner |
+   | `SIGNUP_FROM_EMAIL` | Optional. An address on the verified campaign domain, e.g. `Ross Widenor for Mayor <forms@your-domain>` |
+   | `SIGNUP_WEBHOOK_URL` | Zapier / Make / Apps Script URL (webhook provider only) |
    | `NEXT_PUBLIC_SITE_URL` | `https://<domain>` |
 
 3. Turn on Web Analytics.
 4. Domain (registered at Squarespace): add it in Vercel → Domains, then in Squarespace DNS set an `A` record on `@` to `76.76.21.21` and a `CNAME` on `www` to `cname.vercel-dns.com`. Use whatever records Vercel shows if they differ.
 
-Until `SIGNUP_PROVIDER` is set, the form shows a friendly "couldn't send" error.
+Until the email key is in place, the form shows a friendly "couldn't send" message with the campaign email, so volunteers aren't stuck. Env changes apply on the next deploy.

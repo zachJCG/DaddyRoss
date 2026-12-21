@@ -10,27 +10,42 @@ export default function Donate() {
   return (
     <>
       <PageHeader label="Donate" title="Chip in for Munroe Falls" lead={site.donate.pitch} />
-      <section className="section bg-navy text-white" aria-labelledby="circles">
+      <section aria-labelledby="circles" className="section bg-navy text-white">
         <div className="wrap">
-          <p className="label label-light">Donor Circles</p>
-          <h2 id="circles" className="h2">Pick your circle</h2>
-          <DonorCircles />
+          <h2 id="circles" className="h2">
+            Pick your circle
+          </h2>
+          <div className="mt-12">
+            <DonorCircles />
+          </div>
+          <p className="mt-6 text-sm text-foam">Contributions are processed securely by ActBlue, in a new tab.</p>
 
-          <div className="mt-14 flex flex-col gap-8 border-t border-foam/20 pt-10 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-5 rounded-2xl bg-white p-4 pr-6 text-navy">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/qr/actblue-donate-qr.svg" alt="QR code for the ActBlue donation page" width={128} height={128} className="h-32 w-32" />
-              <p className="max-w-[12ch] font-medium leading-snug">Scan to donate on your phone</p>
+          {/* On a computer, the QR code hands the gift off to a phone. Phones skip it. */}
+          <div className="mt-16 hidden items-center gap-8 border-t border-white/10 pt-12 md:flex">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/qr/actblue-donate-qr.svg"
+              alt="QR code for the ActBlue donation page"
+              width={136}
+              height={136}
+              className="size-[8.5rem] rounded-xl bg-white p-2.5"
+            />
+            <div>
+              <p className="text-xl font-bold">Rather give from your phone?</p>
+              <p className="mt-1 max-w-md text-foam">Point your camera at the code to open the same secure ActBlue form.</p>
             </div>
-            <p className="max-w-md text-foam">Prefer your phone? Point your camera at the code to open the same secure ActBlue form.</p>
           </div>
         </div>
       </section>
-      <section className="section bg-paper" aria-labelledby="fine-print">
+      <section aria-labelledby="fine-print" className="section">
         <div className="wrap max-w-3xl">
-          <h2 id="fine-print" className="text-xl font-bold">Fine print</h2>
+          <h2 id="fine-print" className="h3">
+            Fine print
+          </h2>
           <div className="mt-4 grid gap-3 text-base text-slate">
-            {site.donate.finePrint.map((t) => <Copy key={t} text={t} />)}
+            {site.donate.finePrint.map((t) => (
+              <Copy key={t} text={t} />
+            ))}
           </div>
         </div>
       </section>

@@ -1,11 +1,27 @@
-export default function PageHeader({ label, title, lead }: { label: string; title: string; lead?: string }) {
+import type { ReactNode } from "react";
+
+/** Interior page opener: small context label, the page title, an optional lead. */
+export default function PageHeader({
+  label,
+  title,
+  lead,
+  titleClassName = "",
+  children,
+}: {
+  label: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  titleClassName?: string;
+  children?: ReactNode;
+}) {
   return (
-    <section className="bg-teal pb-14 pt-14 text-white sm:pb-20 sm:pt-20">
-      <div className="wrap">
-        <p className="mb-4 text-sm font-medium uppercase tracking-[0.24em] text-navy">{label}</p>
-        <h1 className="text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.02] tracking-[-0.01em]">{title}</h1>
-        {lead && <p className="mt-6 max-w-2xl text-[clamp(1.5rem,2.4vw,1.75rem)] font-medium leading-snug">{lead}</p>}
+    <div className="border-b border-navy/10">
+      <div className="wrap pb-14 pt-14 sm:pb-20 sm:pt-20 lg:pt-24">
+        <p className="eyebrow">{label}</p>
+        <h1 className={`h1 mt-5 max-w-4xl ${titleClassName}`}>{title}</h1>
+        {lead && <p className="lead mt-6 max-w-2xl">{lead}</p>}
+        {children}
       </div>
-    </section>
+    </div>
   );
 }
