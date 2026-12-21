@@ -58,7 +58,7 @@ export default function Hero() {
               </span>
             </span>
           </h1>
-          <p className="mt-7 max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-medium leading-snug text-white sm:mt-9">
+          <p className="mt-7 max-w-md text-[clamp(1.1875rem,1.8vw,1.375rem)] font-bold leading-snug text-white sm:mt-9">
             {site.promise}
           </p>
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
