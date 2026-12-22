@@ -41,7 +41,7 @@ Replace the current static `index.html`, `styles.css` and `assets/` with the Nex
 │  ├─ brand/page.tsx         # brand kit page
 │  ├─ privacy/page.tsx
 │  ├─ api/signup/route.ts
-│  ├─ opengraph-image.png    # copy of brand/web/og-image-1200x630.png
+│  ├─ opengraph-image.png    # made by brand/source/og-vote.js
 │  ├─ icon.svg               # favicon (see 5.4)
 │  ├─ sitemap.ts
 │  └─ robots.ts
@@ -177,7 +177,7 @@ Environment variables (set them in Vercel → Project → Settings → Environme
   - default title "Ross Widenor for Mayor of Munroe Falls"
   - description built from the values line
   - `metadataBase` from `NEXT_PUBLIC_SITE_URL`
-- Open Graph and Twitter image: `app/opengraph-image.png` (from `brand/web/og-image-1200x630.png`).
+- Open Graph and Twitter image: `app/opengraph-image.png` (made by `brand/source/og-vote.js`; matches the home page hero).
 - JSON-LD on the home page: `Person` (Ross Widenor) with `jobTitle: "Candidate for Mayor"` and `address.addressLocality: "Munroe Falls"`.
 - `sitemap.ts` and `robots.ts`.
 
