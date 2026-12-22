@@ -243,7 +243,7 @@ export const site = {
   },
 
   /** Election date, shown under ROSS in the hero (e.g. "Nov. 2, 2027"). Leave null until confirmed. */
-  electionDate: null as string | null,
+  electionDate: "November 2" as string | null,
 };
 
 export function donateLink(c?: DonorCircle) {
