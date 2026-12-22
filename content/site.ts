@@ -105,9 +105,12 @@ export const site = {
       /** Ross is at the far right; keep him in frame when cropped to portrait. */
       position: "100% 40%",
     },
-    /** Cropped from the community energy photo so it's just Ross (his request). */
+    /**
+     * Cropped from the community energy photo so it's just Ross (his request).
+     * v2: his nameplate had slid halfway out of its holder; retouched so it sits straight.
+     */
     energy: {
-      src: "/brand/photos/ross-community-energy.jpg",
+      src: "/brand/photos/ross-community-energy-v2.jpg",
       w: 398,
       h: 497,
       alt: "Ross Widenor at his council seat, smiling and holding a sign that reads “We support community energy”",
@@ -241,6 +244,9 @@ export const site = {
       { type: "host", title: "Host a meet-and-greet", text: "Invite your neighbors over for a conversation with Ross." },
     ],
   },
+
+  /** Year in the footer copyright line. Set to the election year, not the current year. */
+  copyrightYear: 2027,
 
   /** Election date, shown under ROSS in the hero (e.g. "Nov. 2, 2027"). Leave null until confirmed. */
   electionDate: "November 2" as string | null,
