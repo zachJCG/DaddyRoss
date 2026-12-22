@@ -219,7 +219,7 @@ export default function BrandPage() {
               never signs.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {Object.entries(colors).map(([key, hex]) => (
+              {Object.entries(colors).filter(([key]) => key !== "sun").map(([key, hex]) => (
                 <li
                   key={key}
                   className="overflow-hidden rounded-xl ring-1 ring-navy/10"

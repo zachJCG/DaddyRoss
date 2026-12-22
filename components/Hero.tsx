@@ -9,7 +9,8 @@ const WAVE_H = "clamp(72px, 10vw, 150px)";
 
 /**
  * The approved yard sign as live HTML: white ROSS on Falls Teal, the High Water
- * wave, then MAYOR | MUNROE FALLS on navy. Ross's photo stands in the wave.
+ * wave, then the navy base. VOTE over ROSS, with the election date under it
+ * once site.electionDate is set. Ross's photo stands in the wave.
  * Body text stays on navy, never on teal (white on teal is 2.9:1).
  */
 export default function Hero() {
@@ -22,8 +23,14 @@ export default function Hero() {
             id="hero-name"
             className="text-center font-black uppercase leading-[0.8] text-white lg:self-center lg:pb-[var(--wave-h)] lg:text-left"
           >
-            <span className="block text-[clamp(5rem,26vw,12rem)] tracking-[-0.01em]">Ross</span>
-            <span className="sr-only">for Mayor of Munroe Falls</span>
+            <span className="block text-[clamp(2rem,10vw,4.5rem)] tracking-[0.06em]">Vote</span>
+            <span className="mt-[0.06em] block text-[clamp(5rem,26vw,12rem)] tracking-[-0.01em]">Ross</span>
+            <span className="sr-only"> for Mayor of Munroe Falls</span>
+            {site.electionDate && (
+              <span className="mt-[0.35em] block text-[clamp(1.5rem,7.5vw,3.25rem)] tracking-[0.06em]">
+                {site.electionDate}
+              </span>
+            )}
           </h1>
 
           <div className="mx-auto mt-2 w-[min(88%,23rem)] pb-[calc(var(--wave-h)*0.85)] lg:mx-0 lg:mt-0 lg:w-full lg:pb-[calc(var(--wave-h)*0.8)]">
@@ -43,10 +50,7 @@ export default function Hero() {
       </div>
 
       <div className="wrap pb-4 pt-6 text-center sm:pt-8 lg:text-left">
-        <p className="text-[clamp(1.125rem,5.2vw,2.4rem)] font-black uppercase leading-none tracking-[0.06em] text-white">
-          Mayor <span className="text-mist">|</span> Munroe Falls
-        </p>
-        <p className="mx-auto mt-6 max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-semibold leading-snug text-white lg:mx-0">
+        <p className="mx-auto max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-semibold leading-snug text-white lg:mx-0">
           {site.promise}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">

@@ -6,7 +6,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**
  * One donate tile; the whole tile is the link (ActBlue, new tab).
- * Phones: a compact row (amount and name left, sun arrow right).
+ * Phones: a compact row (amount and name left, teal arrow right).
  * sm and up: a card (amount and arrow on top, name at the bottom).
  */
 function Tile({

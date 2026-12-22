@@ -3,7 +3,6 @@ import Link from "next/link";
 import { site, type Photo } from "@/content/site";
 import Hero from "@/components/Hero";
 import DonorCircles from "@/components/DonorCircles";
-import ExternalLink from "@/components/ExternalLink";
 import { ArrowRight } from "@/components/icons";
 
 /**
@@ -109,34 +108,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Join: two actions, nothing else. */}
-      <section aria-labelledby="join" className="section">
-        <div className="wrap grid gap-4 md:grid-cols-2">
-          <h2 id="join" className="sr-only">
-            Join the campaign
-          </h2>
-          <Link href="/get-involved" className="group flex flex-col justify-between gap-12 rounded-3xl bg-navy p-8 text-white sm:p-10">
-            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.01em]">
-              Volunteer, get a yard sign, or host Ross.
-            </span>
-            <span className="inline-flex items-center gap-2 font-semibold">
-              Count me in <ArrowRight className="nudge" />
-            </span>
-          </Link>
-          <ExternalLink
-            href={site.newsletter.subscribe}
-            arrow={false}
-            className="group flex flex-col justify-between gap-12 rounded-3xl bg-white p-8 ring-1 ring-navy/10 sm:p-10"
-          >
-            <span className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.01em]">
-              Stay in the loop on City Council.
-            </span>
-            <span className="inline-flex items-center gap-2 font-semibold text-teal-ink">
-              Subscribe to {site.newsletter.name} <ArrowRight className="nudge" />
-            </span>
-          </ExternalLink>
-        </div>
-      </section>
     </>
   );
 }

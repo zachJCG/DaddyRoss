@@ -84,7 +84,7 @@ export const site = {
   ],
 
   /** Short hero line, from Ross's "Why I'm running". */
-  promise: "Fresh, data-driven leadership for Munroe Falls.",
+  promise: "Fresh, driven leadership for Munroe Falls.",
 
   /** Photos live in brand/photos/ and are served at /brand/photos/. */
   photos: {
@@ -242,7 +242,7 @@ export const site = {
     ],
   },
 
-  /** Election date — leave null until confirmed. */
+  /** Election date, shown under ROSS in the hero (e.g. "Nov. 2, 2027"). Leave null until confirmed. */
   electionDate: null as string | null,
 };
 
