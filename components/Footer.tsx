@@ -25,7 +25,7 @@ export default function Footer() {
       </nav>
       <div className="wrap flex flex-col gap-3 py-8 sm:flex-row sm:items-center sm:justify-between">
         <Disclaimer />
-        <p className="text-sm text-mist">&copy; {new Date().getFullYear()} All rights reserved.</p>
+        <p className="text-sm text-mist">&copy; {site.copyrightYear} All rights reserved.</p>
       </div>
     </footer>
   );
