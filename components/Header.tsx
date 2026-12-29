@@ -17,7 +17,7 @@ const HOME = { href: "/", label: "Home" };
  */
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 h-[var(--header-h)] border-b border-navy/10 bg-paper/85 backdrop-blur-lg backdrop-saturate-150">
+    <header className="site-header sticky top-0 z-50 h-[var(--header-h)] border-b border-navy/10 bg-paper/85 backdrop-blur-lg backdrop-saturate-150">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-white"

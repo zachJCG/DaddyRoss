@@ -48,7 +48,7 @@ export default function Privacy() {
       <section className="section">
         <div className="wrap">
           {sections.map((s) => (
-            <div key={s.h} className="mb-12 max-w-2xl">
+            <div key={s.h} data-rv="up" className="mb-12 max-w-2xl">
               <h2 className="h3">{s.h}</h2>
               <div className="mt-3 grid gap-3 text-slate">
                 {s.p.map((t, i) => (
