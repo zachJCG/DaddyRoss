@@ -28,11 +28,14 @@ export default function SignupForm({
   const [type, setType] = useState<string>(defaultType);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [copied, setCopied] = useState(false);
+  // Until our own checks can run, leave the browser's required-field checks on.
+  const [hydrated, setHydrated] = useState(false);
   const opened = useRef<HTMLDivElement>(null);
   const fe = status.state === "error" ? status.fieldErrors : {};
 
   // Allow deep links like /get-involved?type=yard-sign
   useEffect(() => {
+    setHydrated(true);
     const t = new URLSearchParams(window.location.search).get("type");
     if (t && t in SIGNUP_TYPES) setType(t);
   }, []);
@@ -74,7 +77,7 @@ export default function SignupForm({
       // The opened email no longer matches once a field changes.
       onChange={() => status.state === "opened" && setStatus({ state: "idle" })}
       className={`${panel} grid gap-8`}
-      noValidate
+      noValidate={hydrated}
     >
       <fieldset className="field">
         <legend className="mb-3">How would you like to help?</legend>
