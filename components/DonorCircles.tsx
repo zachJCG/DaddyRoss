@@ -51,7 +51,7 @@ function Tile({
 }
 
 /** The bigger the gift, the higher the water. Set so the surface sits between lines of text, not across them. */
-const levels: Record<number, Level> = { 100: [82, 88], 50: [38, 50], 25: [15, 31], 10: [5, 7] };
+const levels: Record<number, Level> = { 100: [82, 88], 50: [38, 50], 25: [11, 31], 10: [5, 7] };
 
 /** Donor circle tiles, each with its amount filled in on ActBlue. */
 export default function DonorCircles() {

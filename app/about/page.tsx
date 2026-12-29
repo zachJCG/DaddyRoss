@@ -91,7 +91,7 @@ export default function About() {
               <p className="lead mt-5">Questions, ideas, or a neighborhood concern? Email Ross directly.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
-              <a href={`mailto:${site.email}`} className="btn btn-lg btn-primary h-auto min-h-14 max-w-full py-3 whitespace-normal [overflow-wrap:anywhere]">
+              <a href={`mailto:${site.email}`} className="btn btn-lg btn-primary h-auto min-h-14 max-w-full py-3 whitespace-normal max-sm:px-4 max-sm:text-[min(1.0625rem,4.3vw)]">
                 <MailIcon className="shrink-0" />
                 <span className="min-w-0 [overflow-wrap:anywhere]">{site.email}</span>
               </a>
