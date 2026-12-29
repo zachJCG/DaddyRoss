@@ -10,7 +10,8 @@ Next.js (App Router) + Tailwind, deployed on Vercel. The full build spec is in [
 | Photos | `brand/photos/` |
 | All site copy | `content/site.ts`. Search for `TODO(ross):` to find copy that still needs Ross's words |
 | Newsletter feed | `lib/substack.ts` reads rossmunroefalls.substack.com/feed hourly |
-| Signup form API | `app/api/signup/route.ts` |
+| Get Involved form | `components/SignupForm.tsx` opens a filled-in email to `site.email` (in `content/site.ts`) in the visitor's email app; `lib/signup-email.ts` writes it |
+| Signup form API (not used by the form right now) | `app/api/signup/route.ts` |
 
 ## Run locally
 
@@ -37,4 +38,4 @@ npm run build
 3. Turn on Web Analytics.
 4. Domain (registered at Squarespace): add it in Vercel → Domains, then in Squarespace DNS set an `A` record on `@` to `76.76.21.21` and a `CNAME` on `www` to `cname.vercel-dns.com`. Use whatever records Vercel shows if they differ.
 
-Until the email key is in place, the form shows a friendly "couldn't send" message with the campaign email, so volunteers aren't stuck. Env changes apply on the next deploy.
+The `SIGNUP_*` and `RESEND_API_KEY` values only matter to `/api/signup`, which the Get Involved form doesn't call: the form opens an email to Ross instead. They're kept so the form can go back to sending directly once the campaign domain is verified in Resend. Env changes apply on the next deploy.

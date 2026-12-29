@@ -27,13 +27,18 @@ export default function GetInvolved() {
             </h2>
             <ul className="mt-6 border-t border-navy/15">
               <li>
+                <ExternalLink href={site.emailListUrl} className={row}>
+                  Join the campaign email list
+                </ExternalLink>
+              </li>
+              <li>
                 <ExternalLink href={site.donateUrl} className={row}>
                   Donate on ActBlue
                 </ExternalLink>
               </li>
               <li>
                 <ExternalLink href={site.newsletter.subscribe} className={row}>
-                  Subscribe to the newsletter
+                  Subscribe to Ross’s Substack
                 </ExternalLink>
               </li>
               <li>
