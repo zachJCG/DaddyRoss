@@ -124,7 +124,7 @@ export default function BrandPage() {
     <>
       <section className="pb-12 pt-14 sm:pt-20">
         <div className="wrap">
-          <Logo width={260} className="h-auto w-[200px] sm:w-[280px]" />
+          <Logo width={260} className="-ml-[7px] h-auto w-[200px] sm:-ml-[9px] sm:w-[280px]" />
           <h1 className="h1 mt-10">Brand kit</h1>
           <p className="lead mt-5 max-w-2xl">
             Everything you need to make campaign materials that look right —
@@ -172,7 +172,7 @@ export default function BrandPage() {
               outlined, so the SVGs work without the font. Minimum width 160 px
               on screen or 1.5 inches in print for the lockup; below that, use
               the badge. Never add &ldquo;Widenor,&rdquo; &ldquo;for&rdquo; or
-              &ldquo;Elect&rdquo; to the lockup, and don&apos;t redraw, stretch
+              &ldquo;Elect&rdquo; to the lockup, and don’t redraw, stretch
               or recolor it.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
@@ -184,7 +184,7 @@ export default function BrandPage() {
                     className="flex min-w-0 flex-col gap-2 sm:gap-3"
                   >
                     <div
-                      className={`flex aspect-[5/3] items-center justify-center rounded-xl p-3 ring-1 ring-navy/10 sm:p-6 ${tileBg(f.name)}`}
+                      className={`flex aspect-[5/3] min-h-0 items-center justify-center rounded-xl p-3 ring-1 ring-navy/10 sm:p-6 ${tileBg(f.name)}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -214,9 +214,9 @@ export default function BrandPage() {
             <H2 id="colors">Colors</H2>
             <p className="mt-2 max-w-3xl text-slate">
               Click a hex code to copy it. White on Falls Teal is 2.9:1, so
-              it&apos;s for ROSS and big display type only; put body copy on
-              navy or paper. Teal Ink, Paper, Slate and Sun are for the website,
-              never signs.
+              it’s for ROSS and big display type only; put body copy on
+              navy or paper. Teal Ink, Paper and Slate are for the website, never
+              signs.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {Object.entries(colors).filter(([key]) => key !== "sun").map(([key, hex]) => (
@@ -224,7 +224,7 @@ export default function BrandPage() {
                   key={key}
                   className="overflow-hidden rounded-xl ring-1 ring-navy/10"
                 >
-                  <div className="h-16 sm:h-28" style={{ background: hex }} />
+                  <div className="h-16 border-b border-navy/10 sm:h-28" style={{ background: hex }} />
                   <div className="flex flex-col items-start gap-2 p-3 sm:p-4">
                     <p className="text-base font-bold sm:text-lg">
                       {colorNames[key] ?? key}

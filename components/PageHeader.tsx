@@ -15,7 +15,8 @@ export default function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-navy/10">
+    // No rule when the header is the whole page (404, thank you).
+    <div className="border-b border-navy/10 only:border-b-0">
       <div className="wrap pb-14 pt-14 sm:pb-20 sm:pt-20 lg:pt-24">
         <p className="eyebrow">{label}</p>
         <h1 className={`h1 mt-5 max-w-4xl ${titleClassName}`}>{title}</h1>
