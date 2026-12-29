@@ -7,10 +7,10 @@ import { usePathname } from "next/navigation";
  * Plays the scroll reveals in app/motion.css. Each [data-rv] element is marked:
  *   wait: below the screen, not shown yet
  *   in:   on screen, plays its animation once
- *   done: already scrolled past (deep links, Back), shown without animating
+ *   done: already scrolled past (deep links) or already seen (`still`: Back), shown without animating
  * Without JavaScript, or with reduced motion, nothing is ever hidden.
  */
-export default function MotionRoot() {
+export default function MotionRoot({ still = false }: { still?: boolean }) {
   const pathname = usePathname();
 
   useLayoutEffect(() => {
@@ -20,6 +20,7 @@ export default function MotionRoot() {
       items.forEach((el) => (el.dataset.s = "done"));
       return;
     }
+    if (still) items.forEach((el) => (el.dataset.s = "done"));
 
     const reveal = new IntersectionObserver(
       (entries) => {
@@ -49,7 +50,7 @@ export default function MotionRoot() {
       reveal.disconnect();
       live.disconnect();
     };
-  }, [pathname]);
+  }, [pathname, still]);
 
   return null;
 }
