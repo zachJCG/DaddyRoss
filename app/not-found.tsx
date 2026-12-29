@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 
 export default function NotFound() {
   return (
-    <PageHeader label="404" title="We couldn’t find that page" lead="It may have moved. These will get you back on track.">
+    <PageHeader floaty label="404" title="We couldn’t find that page" lead="It may have moved. These will get you back on track.">
       <div className="mt-10 flex flex-wrap gap-3">
         <Link href="/" className="btn btn-primary">
           Go to the home page

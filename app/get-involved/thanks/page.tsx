@@ -9,6 +9,7 @@ export default function Thanks() {
     <PageHeader
       label="Get involved"
       title="Thank you!"
+      floaty
       lead="We got your note. Someone from the campaign will be in touch soon."
     >
       <div className="mt-10 flex flex-wrap gap-3">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { site } from "@/content/site";
 import {
@@ -13,6 +14,10 @@ import {
 import Logo from "@/components/Logo";
 import CopyButton from "@/components/CopyButton";
 import ExternalLink from "@/components/ExternalLink";
+import Words from "@/components/motion/Words";
+import WaveLine from "@/components/motion/WaveLine";
+
+const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
 export const metadata: Metadata = {
   title: "Brand Kit",
@@ -79,13 +84,14 @@ function Thumb({ f }: { f: BrandFile }) {
   );
 }
 
-function H2({ id, children }: { id: string; children: React.ReactNode }) {
+function H2({ id, children }: { id: string; children: string }) {
   return (
     <h2
       id={id}
+      data-rv="words"
       className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-black uppercase tracking-[-0.01em]"
     >
-      {children}
+      <Words text={children} />
     </h2>
   );
 }
@@ -122,15 +128,17 @@ export default function BrandPage() {
 
   return (
     <>
-      <section className="pb-12 pt-14 sm:pt-20">
+      <section className="pb-8 pt-14 sm:pt-20">
         <div className="wrap">
-          <Logo width={260} className="-ml-[7px] h-auto w-[200px] sm:-ml-[9px] sm:w-[280px]" />
-          <h1 className="h1 mt-10">Brand kit</h1>
-          <p className="lead mt-5 max-w-2xl">
+          <Logo width={260} className="enter-up -ml-[7px] h-auto w-[200px] sm:-ml-[9px] sm:w-[280px]" />
+          <h1 className="h1 enter mt-10">
+            <Words text="Brand kit" start={1} />
+          </h1>
+          <p className="lead enter-up mt-5 max-w-2xl" style={i(3)}>
             Everything you need to make campaign materials that look right —
             logos, colors, type, print pieces and social graphics.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="enter-up mt-8 flex flex-wrap gap-3" style={i(4)}>
             <a
               href="/brand/ross-for-mayor-brand-kit.zip"
               download
@@ -162,7 +170,8 @@ export default function BrandPage() {
         </div>
       </section>
 
-      <div className="border-t border-navy/10">
+      <WaveLine />
+      <div>
         <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 py-12 sm:gap-20 sm:py-24">
           {/* Logos */}
           <section aria-labelledby="logos">
@@ -176,11 +185,13 @@ export default function BrandPage() {
               or recolor it.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
-              {logoSvgs.map((f) => {
+              {logoSvgs.map((f, n) => {
                 const png = pngFor(f.name);
                 return (
                   <li
                     key={f.path}
+                    data-rv="up"
+                    style={i(n % 4)}
                     className="flex min-w-0 flex-col gap-2 sm:gap-3"
                   >
                     <div
@@ -219,12 +230,14 @@ export default function BrandPage() {
               signs.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {Object.entries(colors).filter(([key]) => key !== "sun").map(([key, hex]) => (
+              {Object.entries(colors).filter(([key]) => key !== "sun").map(([key, hex], n) => (
                 <li
                   key={key}
+                  data-rv="up"
+                  style={i(n % 4)}
                   className="overflow-hidden rounded-xl ring-1 ring-navy/10"
                 >
-                  <div className="h-16 border-b border-navy/10 sm:h-28" style={{ background: hex }} />
+                  <div className="pour h-16 border-b border-navy/10 sm:h-28" style={{ background: hex }} />
                   <div className="flex flex-col items-start gap-2 p-3 sm:p-4">
                     <p className="text-base font-bold sm:text-lg">
                       {colorNames[key] ?? key}
@@ -260,7 +273,7 @@ export default function BrandPage() {
               caps; body copy is sentence case.
             </p>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
+              <div data-rv="up" className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-5xl font-black uppercase leading-none">
                   Ross
                 </p>
@@ -269,7 +282,7 @@ export default function BrandPage() {
                   The name, subheads and headlines. ROSS tracks −0.01 em.
                 </p>
               </div>
-              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
+              <div data-rv="up" className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl font-black uppercase leading-none tracking-[0.06em]">
                   Mayor <span className="text-teal">|</span> Munroe Falls
                 </p>
@@ -279,7 +292,7 @@ export default function BrandPage() {
                   web buttons.
                 </p>
               </div>
-              <div className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
+              <div data-rv="up" className="rounded-xl bg-white p-6 ring-1 ring-navy/10">
                 <p className="text-2xl leading-snug">Body text reads easily.</p>
                 <p className="mt-4 font-bold">Regular 400</p>
                 <p className="text-base text-slate">
@@ -297,13 +310,15 @@ export default function BrandPage() {
               proof the QR code before a full run.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
-              {printPdfs.map((pdf) => {
+              {printPdfs.map((pdf, n) => {
                 const png = printPngs.find(
                   (p) => stem(p.name) === stem(pdf.name),
                 );
                 return (
                   <li
                     key={pdf.path}
+                    data-rv="up"
+                    style={i(n % 4)}
                     className="flex min-w-0 flex-col gap-2 sm:gap-3"
                   >
                     {png && <Thumb f={png} />}
@@ -327,9 +342,11 @@ export default function BrandPage() {
           <section aria-labelledby="social">
             <H2 id="social">Social &amp; Web</H2>
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 lg:grid-cols-4">
-              {social.map((f) => (
+              {social.map((f, n) => (
                 <li
                   key={f.path}
+                  data-rv="up"
+                  style={i(n % 4)}
                   className="flex min-w-0 flex-col gap-2 sm:gap-3"
                 >
                   <Thumb f={f} />

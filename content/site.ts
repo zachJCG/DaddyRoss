@@ -55,16 +55,20 @@ export const site = {
   /** One entry per value, in brand order. In Ross's words; shown on the home page and /values. */
   valueDetails: {
     Equality: {
+      /** The phrase the highlighter swipes. Must match the text exactly. */
+      mark: "a great place to live for everyone",
       text: "It’s important to me to make sure Munroe Falls is a great place to live for everyone, regardless of their background. That’s why I’ve worked to implement community feedback tools that get statistically backed input from residents beyond the loudest few voices. And in a state where the legislature has made it a priority to alienate specific groups of Ohioans, I’ve championed legislation to make it clear that Munroe Falls is welcoming to all.",
     },
     Transparency: {
+      mark: "direct to your inbox the same night",
       text: "For years, I’ve kept a commitment to sharing with you what went on in our Council meetings, available direct to your inbox the same night. Democracy depends on an informed public, so I make it a priority to let you know what we’re discussing, along with the context and reasons in the background.",
       link: { label: "Get the council recaps", href: "https://rossmunroefalls.substack.com/subscribe" },
     },
     Sustainability: {
+      mark: "making the right decisions today",
       text: "My definition of Sustainability is making the right decisions today to make sure you’re still thriving tomorrow. With energy prices projected to continue shooting upward, I’m working to put the right tools into place to protect the City from risks in the energy market, protecting us from future costs while making sure we can continue to deliver top-tier safety and operational services.",
     },
-  } as Record<string, { text: string; link?: { label: string; href: string } }>,
+  } as Record<string, { text: string; mark?: string; link?: { label: string; href: string } }>,
 
   /**
    * One-line versions of each value for the home page, condensed from Ross's own
@@ -176,6 +180,8 @@ export const site = {
   ],
 
   about: {
+    /** The phrase the highlighter swipes in the first paragraph. Must match it exactly. */
+    bioMark: "their forever home in Munroe Falls",
     /** From the City of Munroe Falls council page, as Ross asked. */
     bio: [
       "Ross grew up in a small town in southwest PA, and studied chemical engineering at Case Western Reserve University, where he met his husband, Anthony. After completing his master’s degree, he began his career at Bridgestone Americas in Akron, where he interned as an undergrad. He and Anthony rented an apartment in Stow for a few years until they bought their forever home in Munroe Falls in 2017.",

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { formatDate, type Post } from "@/lib/substack";
 import { ArrowUpRight } from "./icons";
 
@@ -37,10 +38,10 @@ export default function PostList({ posts, variant = "grid" }: { posts: Post[]; v
 
   return (
     <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {posts.map((p) => (
-        <li key={p.url}>
+      {posts.map((p, i) => (
+        <li key={p.url} data-rv="up" style={{ "--i": i % 3 } as CSSProperties}>
           <a href={p.url} target="_blank" rel="noopener" className="group flex h-full flex-col">
-            <span className="block overflow-hidden rounded-2xl bg-teal/10">
+            <span data-rv="fill" className="block overflow-hidden rounded-2xl bg-teal/10">
               {p.image ? (
                 // Substack images are remote; plain <img> keeps them off our image optimizer.
                 // eslint-disable-next-line @next/next/no-img-element

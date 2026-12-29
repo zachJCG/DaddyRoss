@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "./icons";
@@ -26,10 +27,10 @@ export default function NavLinks({ items, variant }: { items: Item[]; variant: "
 
   return (
     <ul className="border-t border-white/10">
-      {items.map((n) => {
+      {items.map((n, i) => {
         const current = isCurrent(n.href);
         return (
-          <li key={n.href} className="border-b border-white/10">
+          <li key={n.href} style={{ "--i": i } as CSSProperties} className="border-b border-white/10">
             <Link
               href={n.href}
               aria-current={current ? "page" : undefined}

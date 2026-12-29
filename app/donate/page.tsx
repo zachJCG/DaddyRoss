@@ -3,17 +3,18 @@ import { site } from "@/content/site";
 import PageHeader from "@/components/PageHeader";
 import DonorCircles from "@/components/DonorCircles";
 import Copy from "@/components/Copy";
+import Words from "@/components/motion/Words";
 
 export const metadata: Metadata = { title: "Donate", description: `Donate to ${site.candidate} for Mayor through ActBlue.` };
 
 export default function Donate() {
   return (
     <>
-      <PageHeader label="Donate" title="Chip in for Munroe Falls" lead={site.donate.pitch} />
+      <PageHeader label="Donate" title="Chip in for Munroe Falls" lead={site.donate.pitch} below="navy" />
       <section aria-labelledby="circles" className="section bg-navy text-white">
         <div className="wrap">
-          <h2 id="circles" className="h2">
-            Pick your circle
+          <h2 id="circles" data-rv="words" className="h2">
+            <Words text="Pick your circle" />
           </h2>
           <div className="mt-12">
             <DonorCircles />
@@ -21,7 +22,7 @@ export default function Donate() {
           <p className="mt-6 text-sm text-mist">Contributions are processed securely by ActBlue, in a new tab.</p>
 
           {/* On a computer, the QR code hands the gift off to a phone. Phones skip it. */}
-          <div className="mt-16 hidden items-center gap-8 border-t border-white/10 pt-12 md:flex">
+          <div data-rv="up" className="mt-16 hidden items-center gap-8 border-t border-white/10 pt-12 md:flex">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/qr/actblue-donate-qr.svg"
