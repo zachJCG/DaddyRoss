@@ -9,7 +9,7 @@ const sections: { h: string; p: ReactNode[] }[] = [
   {
     h: "What we collect",
     p: [
-      "When you fill out the Get Involved form, we collect what you type in: your name, email and/or phone, ZIP code, and — if you ask for a yard sign — your street address, plus any message you add.",
+      "The Get Involved form opens an email to Ross in your own email app, filled in with what you typed: your name, email and/or phone, ZIP code, and — if you ask for a yard sign — your street address, plus any message you add. We get it only when you press send.",
       "This site uses Vercel Web Analytics to count page visits. It doesn't use cookies and doesn't identify you personally.",
     ],
   },
@@ -22,14 +22,14 @@ const sections: { h: string; p: ReactNode[] }[] = [
   {
     h: "Who sees it",
     p: [
-      "Campaign staff and volunteers who need it to follow up with you. Form submissions are passed to the campaign's inbox or sign-up list; the website itself doesn't keep a copy.",
-      "Donations are handled by ActBlue under ActBlue's own privacy policy. Newsletter subscriptions are handled by Substack under Substack's privacy policy.",
+      "Campaign staff and volunteers who need it to follow up with you. Your email goes to the campaign's inbox; the website itself never receives or keeps what you type in the form.",
+      "Donations are handled by ActBlue under ActBlue's own privacy policy. Campaign email list signups are handled by Mailchimp, and newsletter subscriptions by Substack, each under its own privacy policy.",
     ],
   },
   {
     h: "How to opt out",
     p: [
-      "Reply to any message from us and ask to be removed, and we will. You can unsubscribe from the newsletter from any newsletter email.",
+      "Reply to any message from us and ask to be removed, and we will. You can unsubscribe from the campaign email list or the newsletter from any email they send.",
       <>
         For any other privacy request, email{" "}
         <a href={`mailto:${site.email}`} className="link break-all">

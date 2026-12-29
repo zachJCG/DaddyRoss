@@ -1,34 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { SIGNUP_TYPES } from "@/lib/signup-types";
+import { signupSchema, SIGNUP_TYPES } from "@/lib/signup";
+import { signupEmail } from "@/lib/signup-email";
 
-type Status = {
-  state: "idle" | "sending" | "done" | "error";
-  error?: string;
-  fieldErrors?: Record<string, string>;
-  /** Delivery failed (not a validation problem): offer the campaign email instead. */
-  offerEmail?: boolean;
-};
+type Status =
+  | { state: "idle" }
+  | { state: "error"; fieldErrors: Record<string, string> }
+  | { state: "opened"; email: ReturnType<typeof signupEmail> };
 
 const panel = "rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgb(15_53_84/0.06)] ring-1 ring-navy/[0.06] sm:p-10";
 
 /**
- * Works with JavaScript (inline thank-you) and without it (plain form POST,
- * which lands on /get-involved/thanks).
+ * Opens an email to the campaign in the visitor's own email app, filled in from
+ * the form. Nothing is sent to this website. Without JavaScript, the browser
+ * opens a plainer version itself from the form's mailto action.
  */
 export default function SignupForm({
   defaultType = "volunteer",
   contactEmail,
 }: {
   defaultType?: keyof typeof SIGNUP_TYPES;
-  /** Shown if the form can't be delivered, so nobody hits a dead end. */
-  contactEmail?: string;
+  /** The inbox the email is addressed to. */
+  contactEmail: string;
 }) {
   const [type, setType] = useState<string>(defaultType);
   const [status, setStatus] = useState<Status>({ state: "idle" });
-  const fe = status.fieldErrors ?? {};
+  const [copied, setCopied] = useState(false);
+  const opened = useRef<HTMLDivElement>(null);
+  const fe = status.state === "error" ? status.fieldErrors : {};
 
   // Allow deep links like /get-involved?type=yard-sign
   useEffect(() => {
@@ -36,48 +37,24 @@ export default function SignupForm({
     if (t && t in SIGNUP_TYPES) setType(t);
   }, []);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (status.state === "opened") opened.current?.scrollIntoView({ block: "nearest" });
+  }, [status]);
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const data: Record<string, unknown> = Object.fromEntries(fd.entries());
-    data.consent = fd.get("consent") === "on";
-    setStatus({ state: "sending" });
-    try {
-      const r = await fetch("/api/signup", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) setStatus({ state: "done" });
-      else
-        setStatus({
-          state: "error",
-          error: j.error ?? "Something went wrong.",
-          fieldErrors: j.fieldErrors,
-          offerEmail: r.status >= 500,
-        });
-    } catch {
-      setStatus({ state: "error", error: "Couldn't reach the server. Please try again.", offerEmail: true });
+    const parsed = signupSchema.safeParse({ ...Object.fromEntries(fd), consent: fd.get("consent") === "on" });
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+      setStatus({ state: "error", fieldErrors });
+      return;
     }
-  }
-
-  if (status.state === "done") {
-    return (
-      <div role="status" className={panel}>
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-teal/10 text-2xl text-navy">
-          ✓
-        </span>
-        <h2 className="mt-6 text-3xl font-bold tracking-[-0.01em]">Thank you!</h2>
-        <p className="mt-3 text-slate">
-          We got your note and someone from the campaign will be in touch soon.
-          {type === "yard-sign" && " Your yard sign request is in the queue."}
-        </p>
-        <button type="button" className="btn btn-secondary mt-8" onClick={() => setStatus({ state: "idle" })}>
-          Send another
-        </button>
-      </div>
-    );
+    const email = signupEmail(contactEmail, parsed.data);
+    setCopied(false);
+    setStatus({ state: "opened", email });
+    window.location.href = email.mailto;
   }
 
   const err = (k: string) =>
@@ -89,7 +66,16 @@ export default function SignupForm({
   const aria = (k: string) => (fe[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
 
   return (
-    <form action="/api/signup" method="post" onSubmit={onSubmit} className={`${panel} relative grid gap-8`} noValidate>
+    <form
+      action={`mailto:${contactEmail}?subject=${encodeURIComponent("I'd like to get involved")}`}
+      method="post"
+      encType="text/plain"
+      onSubmit={onSubmit}
+      // The opened email no longer matches once a field changes.
+      onChange={() => status.state === "opened" && setStatus({ state: "idle" })}
+      className={`${panel} grid gap-8`}
+      noValidate
+    >
       <fieldset className="field">
         <legend className="mb-3">How would you like to help?</legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -161,14 +147,9 @@ export default function SignupForm({
           <label htmlFor="message">
             Anything else? <span className="font-normal text-slate">(optional)</span>
           </label>
-          <textarea id="message" name="message" rows={4} className="input resize-y" />
+          {/* Windows won't open an email link past about 2,000 characters; there's room for more in the email itself. */}
+          <textarea id="message" name="message" rows={4} maxLength={800} className="input resize-y" />
         </div>
-      </div>
-
-      {/* Honeypot — hidden from people and screen readers */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="company">Company</label>
-        <input id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div className="field">
@@ -193,24 +174,48 @@ export default function SignupForm({
 
       {status.state === "error" && (
         <p role="alert" className="rounded-xl bg-teal/10 px-4 py-3 text-base font-semibold">
-          {status.error}
-          {status.offerEmail && contactEmail && (
-            <>
-              {" "}
-              You can also email{" "}
-              <a href={`mailto:${contactEmail}`} className="link">
-                {contactEmail}
-              </a>
-              .
-            </>
-          )}
+          Please check the highlighted fields.
         </p>
       )}
 
       <div>
-        <button type="submit" className="btn btn-lg btn-primary w-full sm:w-auto" disabled={status.state === "sending"}>
-          {status.state === "sending" ? "Sending…" : "Send"}
+        <button type="submit" className="btn btn-lg btn-primary w-full sm:w-auto">
+          Email Ross
         </button>
+        <p className="mt-3 text-[0.9375rem] text-slate">
+          This opens an email to Ross with your details filled in. Press send there to finish.
+        </p>
+      </div>
+
+      <div role="status" ref={opened} className="scroll-mb-6 empty:hidden">
+        {status.state === "opened" && (
+          <div className="rounded-xl bg-teal/10 p-5 sm:p-6">
+            <h2 className="text-xl font-bold">One more step: press send</h2>
+            <p className="mt-2 text-base">Your email to Ross should be open now. Once you send it, you&apos;re all set.</p>
+            <p className="mt-4 text-base">
+              Nothing opened? Copy your note and send it to{" "}
+              <a href={status.email.mailto} className="link [overflow-wrap:anywhere]">
+                {contactEmail}
+              </a>
+              , or use Gmail.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={status.email.gmail} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                Open in Gmail
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  const { text } = status.email;
+                  navigator.clipboard.writeText(text).then(() => setCopied(true), () => {});
+                }}
+              >
+                {copied ? "Copied" : "Copy my note"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </form>
   );

@@ -206,6 +206,9 @@ export const site = {
     quote: "Our future is bright!",
   },
 
+  /** Campaign email list (Mailchimp). Separate from the Substack newsletter below. */
+  emailListUrl: "https://eepurl.com/c0AjQMLjWW",
+
   newsletter: {
     name: "Across from Ross",
     url: "https://rossmunroefalls.substack.com",
