@@ -220,6 +220,7 @@ export const site = {
     url: "https://rossmunroefalls.substack.com",
     feed: "https://rossmunroefalls.substack.com/feed",
     subscribe: "https://rossmunroefalls.substack.com/subscribe",
+    subscribeLabel: "Get City Council Updates",
     blurb:
       "Ross writes a regular newsletter from City Council: monthly “Across from Ross” letters and a “Round-Up” after every council meeting.",
     /** Shown if the Substack feed can't be reached at build time. */
