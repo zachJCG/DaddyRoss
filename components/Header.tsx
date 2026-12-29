@@ -57,7 +57,7 @@ export default function Header() {
           <div className="mt-8 grid gap-3">
             <DonateButton size="lg" className="w-full" />
             <ExternalLink href={site.newsletter.subscribe} className="btn btn-lg btn-outline-light w-full">
-              Subscribe to the newsletter
+              {site.newsletter.subscribeLabel}
             </ExternalLink>
           </div>
           <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-12 text-[0.9375rem] text-mist">

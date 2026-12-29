@@ -19,7 +19,7 @@ export default async function News() {
       <PageHeader label="Newsletter" title={site.newsletter.name} lead={site.newsletter.blurb}>
         <div className="mt-10 flex flex-wrap gap-3">
           <ExternalLink href={site.newsletter.subscribe} className="btn btn-primary">
-            Subscribe on Substack
+            {site.newsletter.subscribeLabel}
           </ExternalLink>
           <ExternalLink href={pinned.url} className="btn btn-secondary h-auto min-h-12 max-w-full py-3 whitespace-normal">
             Read: {pinned.subtitle}

@@ -66,7 +66,17 @@ export default function SignupForm({
         {fe[k]}
       </p>
     ) : null;
-  const aria = (k: string) => (fe[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
+  const aria = (k: string, note?: string) => ({
+    "aria-invalid": fe[k] ? true : undefined,
+    "aria-describedby": [fe[k] && `${k}-error`, note].filter(Boolean).join(" ") || undefined,
+  });
+  // Screen readers get "required" from the input itself, or from the note for email and phone.
+  const star = (
+    <span aria-hidden="true" className="text-teal-ink">
+      {" "}
+      *
+    </span>
+  );
 
   return (
     <form
@@ -103,26 +113,28 @@ export default function SignupForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="field">
-          <label htmlFor="firstName">First name</label>
+          <label htmlFor="firstName">First name{star}</label>
           <input id="firstName" name="firstName" autoComplete="given-name" required className="input" {...aria("firstName")} />
           {err("firstName")}
         </div>
         <div className="field">
-          <label htmlFor="lastName">Last name</label>
+          <label htmlFor="lastName">Last name{star}</label>
           <input id="lastName" name="lastName" autoComplete="family-name" required className="input" {...aria("lastName")} />
           {err("lastName")}
         </div>
         <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" className="input" {...aria("email")} />
+          <label htmlFor="email">Email{star}</label>
+          <input id="email" name="email" type="email" autoComplete="email" className="input" {...aria("email", "contact-note")} />
           {err("email")}
         </div>
         <div className="field">
-          <label htmlFor="phone">Phone</label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" className="input" {...aria("phone")} />
+          <label htmlFor="phone">Phone{star}</label>
+          <input id="phone" name="phone" type="tel" autoComplete="tel" className="input" {...aria("phone", "contact-note")} />
           {err("phone")}
         </div>
-        <p className="-mt-1 text-[0.9375rem] text-slate sm:col-span-2">An email or a phone number is required.</p>
+        <p id="contact-note" className="-mt-1 text-[0.9375rem] text-slate sm:col-span-2">
+          * Required. For email and phone, you only need to fill in one.
+        </p>
 
         <div className="field sm:col-span-2">
           <label htmlFor="address">
@@ -133,7 +145,7 @@ export default function SignupForm({
           {err("address")}
         </div>
         <div className="field">
-          <label htmlFor="zip">ZIP code</label>
+          <label htmlFor="zip">ZIP code{star}</label>
           <input
             id="zip"
             name="zip"
@@ -169,7 +181,7 @@ export default function SignupForm({
             <Link href="/privacy" className="link">
               privacy notice
             </Link>
-            .
+            .{star}
           </span>
         </label>
         {err("consent")}
