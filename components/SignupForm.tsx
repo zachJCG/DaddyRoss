@@ -165,7 +165,7 @@ export default function SignupForm({
             {...aria("consent")}
           />
           <span className="text-base">
-            It&apos;s OK for the campaign to contact me about this. See our{" "}
+            It’s OK for the campaign to contact me about this. See our{" "}
             <Link href="/privacy" className="link">
               privacy notice
             </Link>
@@ -194,7 +194,7 @@ export default function SignupForm({
         {status.state === "opened" && (
           <div className="rounded-xl bg-teal/10 p-5 sm:p-6">
             <h2 className="text-xl font-bold">One more step: press send</h2>
-            <p className="mt-2 text-base">Your email to Ross should be open now. Once you send it, you&apos;re all set.</p>
+            <p className="mt-2 text-base">Your email to Ross should be open now. Once you send it, you’re all set.</p>
             <p className="mt-4 text-base">
               Nothing opened? Copy your note and send it to{" "}
               <a href={status.email.mailto} className="link [overflow-wrap:anywhere]">

@@ -24,7 +24,7 @@ export const signupSchema = z
       .max(200)
       .optional()
       .transform((v) => (v ? v : undefined))
-      .pipe(z.string().email("That email doesn't look right.").optional()),
+      .pipe(z.string().email("That email doesn’t look right.").optional()),
     phone: opt,
     address: opt,
     zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Please enter a 5-digit ZIP code."),

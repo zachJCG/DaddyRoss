@@ -17,7 +17,8 @@ export default function Values() {
             {v}.
           </span>
         ))}
-        titleClassName="text-[clamp(2.25rem,7vw,5rem)]"
+        // The second term keeps SUSTAINABILITY. on one line inside the page margins on small phones.
+        titleClassName="text-[min(clamp(2.25rem,7vw,5rem),calc((100vw-2.5rem)/9.2))]"
         lead="In Ross’s own words."
       />
       {site.values.map((v) => {
@@ -25,11 +26,15 @@ export default function Values() {
         return (
           <section key={v} id={v.toLowerCase()} aria-labelledby={`${v.toLowerCase()}-title`} className="section border-b border-navy/10">
             <div className="wrap grid gap-6 lg:grid-cols-12 lg:gap-16">
-              <h2 id={`${v.toLowerCase()}-title`} className="h2 flex items-center gap-4 self-start lg:col-span-4">
+              {/* Sized so the longest word, SUSTAINABILITY, always fits its column. */}
+              <h2
+                id={`${v.toLowerCase()}-title`}
+                className="h2 flex items-center gap-4 self-start lg:col-span-5 lg:text-[clamp(1.75rem,3.4vw,2.75rem)]"
+              >
                 <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-teal" />
                 {v}
               </h2>
-              <div className="lg:col-span-8">
+              <div className="lg:col-span-7">
                 <p className="text-[clamp(1.25rem,2.2vw,1.625rem)] leading-[1.5]">{d.text}</p>
                 {d.link && (
                   <ExternalLink href={d.link.href} className="link mt-6 inline-flex items-center gap-1.5">
@@ -46,7 +51,7 @@ export default function Values() {
           <h2 id="values-cta" className="h2 max-w-2xl">
             Share these values? Join the campaign.
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
             <DonateButton size="lg" />
             <Link href="/get-involved" className="btn btn-lg btn-primary">
               Volunteer

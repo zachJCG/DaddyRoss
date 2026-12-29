@@ -21,7 +21,7 @@ export default async function News() {
           <ExternalLink href={site.newsletter.subscribe} className="btn btn-primary">
             Subscribe on Substack
           </ExternalLink>
-          <ExternalLink href={pinned.url} className="btn btn-secondary">
+          <ExternalLink href={pinned.url} className="btn btn-secondary h-auto min-h-12 max-w-full py-3 whitespace-normal">
             Read: {pinned.subtitle}
           </ExternalLink>
         </div>

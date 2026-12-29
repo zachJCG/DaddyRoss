@@ -38,11 +38,11 @@ export default function Donate() {
         </div>
       </section>
       <section aria-labelledby="fine-print" className="section">
-        <div className="wrap max-w-3xl">
+        <div className="wrap">
           <h2 id="fine-print" className="h3">
             Fine print
           </h2>
-          <div className="mt-4 grid gap-3 text-base text-slate">
+          <div className="mt-4 grid max-w-2xl gap-3 text-base text-slate">
             {site.donate.finePrint.map((t) => (
               <Copy key={t} text={t} />
             ))}

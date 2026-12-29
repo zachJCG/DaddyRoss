@@ -77,12 +77,12 @@ export default function About() {
 
       <section className="section">
         <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-20">
-          <div id="contact" className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
-            <div className="lg:col-span-7">
+          <div id="contact" className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div>
               <h2 className="h2">Get in touch</h2>
               <p className="lead mt-5">Questions, ideas, or a neighborhood concern? Email Ross directly.</p>
             </div>
-            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+            <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
               <a href={`mailto:${site.email}`} className="btn btn-lg btn-primary h-auto min-h-14 max-w-full py-3 whitespace-normal [overflow-wrap:anywhere]">
                 <MailIcon className="shrink-0" />
                 <span className="min-w-0 [overflow-wrap:anywhere]">{site.email}</span>

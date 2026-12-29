@@ -26,7 +26,7 @@ export default function Header() {
       </a>
       <div className="wrap flex h-full items-center justify-between gap-4">
         <Link href="/" aria-label={`${site.name}, home`} className="min-w-0">
-          <Logo width={176} alt="" className="h-auto w-[160px] max-w-full lg:w-[176px]" />
+          <Logo width={176} alt="" className="-ml-[5px] h-auto w-[160px] max-w-full lg:-ml-1.5 lg:w-[176px]" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">

@@ -221,7 +221,7 @@ export const site = {
       {
         title: "Across from Ross — December 30th 2025",
         url: "https://rossmunroefalls.substack.com/p/across-from-ross-december-30th-2025",
-        date: "2025-12-30T00:00:00.000Z",
+        date: "2025-12-30T17:00:00.000Z",
         summary: "A year (and term) in review",
         series: "Across from Ross",
       },

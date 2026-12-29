@@ -11,6 +11,9 @@ const WAVE_H = "clamp(72px, 10vw, 150px)";
  * The approved yard sign as live HTML: white ROSS on Falls Teal, the High Water
  * wave, then the navy base. VOTE over ROSS, with the election date under it
  * once site.electionDate is set. Ross's photo stands in the wave.
+ * From lg the type shrinks with the column beside the photo (100vw - 37rem) so
+ * ROSS never runs under it. The photo ends at 0.64 of the wave height, just below
+ * the wave's lowest dip, so its square bottom edge never shows.
  * Body text stays on navy, never on teal (white on teal is 2.9:1).
  */
 export default function Hero() {
@@ -23,17 +26,17 @@ export default function Hero() {
             id="hero-name"
             className="text-center font-black uppercase leading-[0.8] text-white lg:self-center lg:pb-[var(--wave-h)] lg:text-left"
           >
-            <span className="block text-[clamp(2rem,10vw,4.5rem)] tracking-[0.06em]">Vote</span>
-            <span className="mt-[0.06em] block text-[clamp(5rem,26vw,12rem)] tracking-[-0.01em]">Ross</span>
+            <span className="block text-[clamp(2rem,10vw,4.5rem)] tracking-[0.06em] lg:text-[min(4.5rem,calc((100vw-37rem)/7.9))]">Vote</span>
+            <span className="mt-[0.06em] block text-[clamp(5rem,26vw,12rem)] tracking-[-0.01em] lg:-ml-[0.05em] lg:text-[min(12rem,calc((100vw-37rem)/2.95))]">Ross</span>
             <span className="sr-only"> for Mayor of Munroe Falls</span>
             {site.electionDate && (
-              <span className="mt-[0.35em] block text-[clamp(1.5rem,7.5vw,3.25rem)] tracking-[0.06em]">
+              <span className="mt-[0.35em] block text-[clamp(1.5rem,7.5vw,3.25rem)] tracking-[0.06em] lg:text-[min(3.25rem,calc((100vw-37rem)/10.9))]">
                 {site.electionDate}
               </span>
             )}
           </h1>
 
-          <div className="mx-auto mt-2 w-[min(88%,23rem)] pb-[calc(var(--wave-h)*0.85)] lg:mx-0 lg:mt-0 lg:w-full lg:pb-[calc(var(--wave-h)*0.8)]">
+          <div className="mx-auto mt-2 w-[min(88%,23rem)] pb-[calc(var(--wave-h)*0.64)] lg:mx-0 lg:mt-0 lg:w-full">
             <Image
               src={photo.src}
               alt={photo.alt}
