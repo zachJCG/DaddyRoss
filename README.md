@@ -10,7 +10,7 @@ Next.js (App Router) + Tailwind, deployed on Vercel. The full build spec is in [
 | Photos | `brand/photos/` |
 | All site copy | `content/site.ts`. Search for `TODO(ross):` to find copy that still needs Ross's words |
 | Newsletter feed | `lib/substack.ts` reads rossmunroefalls.substack.com/feed hourly |
-| Get Involved form | `components/SignupForm.tsx` sends the details to `app/api/signup/route.ts`, which saves them for `/admin`. It also opens a filled-in email to `site.email` (in `content/site.ts`) in the visitor's email app; `lib/signup-email.ts` writes it |
+| Get Involved form | `components/SignupForm.tsx` sends the details to `app/api/signup/route.ts`, which saves them for `/admin`: yard sign requests under Yard Signs, everything else under Signups. It also opens a filled-in email to `site.email` (in `content/site.ts`) in the visitor's email app; `lib/signup-email.ts` writes it |
 | Public pages | `app/(site)/` |
 | Campaign admin | `/admin`: pages in `app/admin/`, parts in `components/admin/`, helpers in `lib/admin/` |
 | Campaign database | `supabase/`. How to add or remove an admin is in [`supabase/README.md`](supabase/README.md) |

@@ -1,19 +1,34 @@
 import Link from "next/link";
-import { setDonation, setSignupHandled } from "../actions";
+import { setDonation, setSignup } from "../actions";
+import SignupItem, { PersonLink } from "@/components/admin/SignupItem";
 import { alert, card, h1, h2, quiet } from "@/components/admin/styles";
 import { Submit } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
-import { addDays, dateTime, day, fullName, money, phone, today } from "@/lib/admin/format";
-import { SIGNUP_TYPES, type SignupType } from "@/lib/signup-types";
+import { addDays, day, fullName, money, signCount, today } from "@/lib/admin/format";
 
-type Totals = Record<"contacts" | "raised_cents" | "donors" | "unthanked" | "open_tasks" | "new_signups", number>;
+type Totals = Record<"contacts" | "raised_cents" | "donors" | "unthanked" | "open_tasks" | "new_signups" | "signs_to_deliver", number>;
 
 export default async function Overview() {
   const { db, me } = await requireAdmin();
   const now = today();
-  const [totals, signups, gifts, tasks] = await Promise.all([
+  const [totals, signups, signs, gifts, tasks] = await Promise.all([
     db.rpc("admin_totals").throwOnError(),
-    db.from("signups").select("*").is("handled_at", null).order("created_at", { ascending: false }).limit(10).throwOnError(),
+    db
+      .from("signups")
+      .select("*, contacts(do_not_contact)", { count: "exact" })
+      .neq("type", "yard-sign")
+      .is("handled_at", null)
+      .order("created_at", { ascending: false })
+      .limit(5)
+      .throwOnError(),
+    db
+      .from("signups")
+      .select("*", { count: "exact" })
+      .eq("type", "yard-sign")
+      .is("handled_at", null)
+      .order("created_at")
+      .limit(5)
+      .throwOnError(),
     db
       .from("donations")
       .select("id, amount_cents, donated_on, contact_id, contacts(first_name, last_name, email, phone, do_not_contact)")
@@ -55,39 +70,56 @@ export default async function Overview() {
       </ul>
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
-        <section className={card} aria-labelledby="signups">
-          <h2 id="signups" className={h2}>
-            New signups{t.new_signups > 0 && ` (${t.new_signups})`}
-          </h2>
-          {signups.data.length === 0 ? (
-            <p className="mt-3 text-[0.9375rem] text-slate">All caught up. New people from the Get Involved form show up here.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-navy/10">
-              {signups.data.map((s) => (
-                <li key={s.id} className="py-3 text-[0.9375rem]">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    {s.contact_id ? (
-                      <Link href={`/admin/contacts/${s.contact_id}`} className="font-bold hover:text-teal-ink">
-                        {fullName(s)}
-                      </Link>
-                    ) : (
-                      <span className="font-bold">{fullName(s)}</span>
-                    )}
-                    <span className="text-sm text-slate">{dateTime(s.created_at)}</span>
-                  </div>
-                  <p className="font-semibold text-teal-ink">{SIGNUP_TYPES[s.type as SignupType]}</p>
-                  <p className="text-slate [overflow-wrap:anywhere]">
-                    {[s.email, s.phone && phone(s.phone), s.address].filter(Boolean).join(" · ")}
-                  </p>
-                  {s.message && <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">“{s.message}”</p>}
-                  <form action={setSignupHandled.bind(null, s.id, true)} className="mt-1.5">
-                    <Submit className={quiet}>Mark handled</Submit>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="grid gap-6">
+          <section className={card} aria-labelledby="signups">
+            <h2 id="signups" className={h2}>
+              New signups{t.new_signups > 0 && ` (${t.new_signups})`}
+            </h2>
+            {signups.data.length === 0 ? (
+              <p className="mt-3 text-[0.9375rem] text-slate">All caught up. New people from the Get Involved form show up here.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-navy/10">
+                {signups.data.map((s) => (
+                  <SignupItem key={s.id} s={s} />
+                ))}
+              </ul>
+            )}
+            {signups.count! > signups.data.length && (
+              <Link href="/admin/signups" className={`${quiet} mt-2 inline-block`}>
+                See all {signups.count}
+              </Link>
+            )}
+          </section>
+
+          <section className={card} aria-labelledby="signs">
+            <h2 id="signs" className={h2}>
+              Yard signs to deliver{t.signs_to_deliver > 0 && ` (${t.signs_to_deliver})`}
+            </h2>
+            {signs.data.length === 0 ? (
+              <p className="mt-3 text-[0.9375rem] text-slate">No signs waiting to go out.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-navy/10">
+                {signs.data.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-[0.9375rem]">
+                    <span className="min-w-0">
+                      <PersonLink s={s} />{" "}
+                      <span className="text-slate [overflow-wrap:anywhere]">
+                        {s.address}
+                        {s.signs > 1 && `, ${signCount(s.signs)}`}
+                      </span>
+                    </span>
+                    <form action={setSignup.bind(null, s.id, "handled")}>
+                      <Submit className={quiet}>Mark delivered</Submit>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href="/admin/yard-signs" className={`${quiet} mt-2 inline-block`}>
+              {signs.count! > signs.data.length ? `See all ${signs.count} requests` : "All yard signs"}
+            </Link>
+          </section>
+        </div>
 
         <div className="grid gap-6">
           <section className={card} aria-labelledby="due">

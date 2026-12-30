@@ -3,7 +3,8 @@ import Link from "next/link";
 import { addDonationFrom } from "@/app/admin/actions";
 import GiftActions from "@/components/admin/GiftActions";
 import GiftFields from "@/components/admin/GiftFields";
-import { card, h1, h2, input, quiet, secondary } from "@/components/admin/styles";
+import { card, h1, h2, input, secondary } from "@/components/admin/styles";
+import { Pager, Tabs } from "@/components/admin/Tabs";
 import { ActionForm, Field } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { Params } from "@/lib/admin/contacts";
@@ -49,15 +50,6 @@ export default async function Donations({ searchParams }: { searchParams: Promis
   const count = (gifts ?? donors)?.count ?? 0;
   const t = totals.data as { raised_cents: number; donors: number; unthanked: number };
 
-  const tab = (href: string, label: string, on: boolean) => (
-    <Link
-      href={href}
-      aria-current={on ? "page" : undefined}
-      className={`rounded-full px-3.5 py-2 text-sm font-bold leading-none ${on ? "bg-navy text-white" : "text-navy hover:bg-navy/5"}`}
-    >
-      {label}
-    </Link>
-  );
   const pageLink = (n: number) =>
     `?${new URLSearchParams({ ...(byPerson && { view: "people" }), ...(unthanked && { show: "unthanked" }), page: String(n) })}`;
 
@@ -65,14 +57,9 @@ export default async function Donations({ searchParams }: { searchParams: Promis
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={h1}>Donations</h1>
-        <div className="flex flex-wrap gap-2">
-          <a href="/admin/export/donations.csv" className={secondary} download>
-            Export
-          </a>
-          <Link href="/admin/import?what=donations" className={secondary}>
-            Import from ActBlue
-          </Link>
-        </div>
+        <a href="/admin/export/donations.csv" className={secondary} download>
+          Export
+        </a>
       </div>
       <p className="mt-2 text-slate">
         <strong className="text-navy">{money(t.raised_cents)}</strong> from {t.donors} {t.donors === 1 ? "donor" : "donors"}, not counting refunds.
@@ -84,7 +71,7 @@ export default async function Donations({ searchParams }: { searchParams: Promis
             <summary className={`${h2} cursor-pointer`}>
               <span id="add">Add a donation</span>
             </summary>
-            <p className="mb-3 mt-2 text-sm text-slate">For checks and cash. If the donor isn’t in contacts yet, they’ll be added.</p>
+            <p className="mb-3 mt-2 text-sm text-slate">For any gift, online or by check. If the donor isn’t in contacts yet, they’ll be added.</p>
             <ActionForm action={addDonationFrom} submit="Add donation" reset>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="First name">
@@ -103,11 +90,14 @@ export default async function Donations({ searchParams }: { searchParams: Promis
         </section>
 
         <div className="min-w-0">
-          <nav aria-label="Donation lists" className="-ml-1 flex flex-wrap gap-1">
-            {tab("/admin/donations", "All gifts", !byPerson && !unthanked)}
-            {tab("/admin/donations?show=unthanked", `To thank (${t.unthanked})`, unthanked)}
-            {tab("/admin/donations?view=people", "By person", byPerson)}
-          </nav>
+          <Tabs
+            label="Donation lists"
+            items={[
+              { href: "/admin/donations", label: "All gifts", on: !byPerson && !unthanked },
+              { href: "/admin/donations?show=unthanked", label: `To thank (${t.unthanked})`, on: unthanked },
+              { href: "/admin/donations?view=people", label: "By person", on: byPerson },
+            ]}
+          />
 
           {count === 0 ? (
             <p className="mt-5 text-slate">{unthanked ? "Everyone has been thanked." : "No donations here yet."}</p>
@@ -135,7 +125,7 @@ export default async function Donations({ searchParams }: { searchParams: Promis
                     <span className={`font-bold tabular-nums ${g.refunded ? "text-slate line-through" : ""}`}>{money(g.amount_cents)}</span>
                   </div>
                   <p className="text-sm text-slate [overflow-wrap:anywhere]">
-                    {[day(g.donated_on), g.method, g.recurring && "recurring", g.refunded ? "refunded" : g.thanked_at && "thanked", g.note]
+                    {[day(g.donated_on), g.method, g.refunded ? "refunded" : g.thanked_at && "thanked", g.note]
                       .filter(Boolean)
                       .join(", ")}
                   </p>
@@ -147,22 +137,7 @@ export default async function Donations({ searchParams }: { searchParams: Promis
             </ul>
           )}
 
-          {(page > 1 || count > page * PER_PAGE) && (
-            <nav aria-label="Pages" className="mt-4 flex justify-between gap-4">
-              {page > 1 ? (
-                <Link href={pageLink(page - 1)} className={quiet}>
-                  Previous
-                </Link>
-              ) : (
-                <span />
-              )}
-              {count > page * PER_PAGE && (
-                <Link href={pageLink(page + 1)} className={quiet}>
-                  Next
-                </Link>
-              )}
-            </nav>
-          )}
+          <Pager page={page} more={count > page * PER_PAGE} link={pageLink} />
         </div>
       </div>
     </>

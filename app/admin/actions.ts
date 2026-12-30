@@ -6,7 +6,6 @@ import { z } from "zod";
 import { userClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/auth";
 import { METHODS, NOTE_KINDS, parseMoney, splitTags, SUPPORT, today } from "@/lib/admin/format";
-import type { Json } from "@/lib/database.types";
 
 /** What a form gets back. `at` changes every time, so the same message can show twice. */
 export type Result = { ok: boolean; message: string; at: number } | null;
@@ -28,6 +27,7 @@ const text = (max: number) =>
     .optional()
     .transform((v) => v || null);
 const id = z.uuid();
+const optionalEmail = z.union([z.literal(""), z.email("That email doesn't look right.").max(200)]).optional().transform((v) => v || null);
 const optionalId = z.union([id, z.literal("")]).optional().transform((v) => v || null);
 const date = z.iso.date("Please pick a date.");
 const optionalDate = z.union([date, z.literal("")]).optional().transform((v) => v || null);
@@ -93,7 +93,7 @@ const contactSchema = z
   .object({
     first_name: z.string().trim().max(100).default(""),
     last_name: z.string().trim().max(100).default(""),
-    email: z.union([z.literal(""), z.email("That email doesn't look right.").max(200)]).optional().transform((v) => v || null),
+    email: optionalEmail,
     phone: text(50),
     address: text(300),
     city: text(100),
@@ -152,14 +152,94 @@ export async function deleteNote(noteId: string): Promise<Result> {
   return ok("Note deleted.");
 }
 
-export async function setSignupHandled(signupId: string, handled: boolean) {
+// ---------------------------------------------------------------------------
+// Signups and yard signs
+// ---------------------------------------------------------------------------
+
+/** What a signup's dates become. For a yard sign, handled means it's in the yard. */
+export async function setSignup(signupId: string, change: "handled" | "not-handled" | "picked-up" | "not-picked-up") {
   const { db } = await requireAdmin();
-  const { error } = await db
-    .from("signups")
-    .update({ handled_at: handled ? new Date().toISOString() : null })
-    .eq("id", id.parse(signupId));
+  const now = new Date().toISOString();
+  const patch = {
+    handled: { handled_at: now },
+    "not-handled": { handled_at: null, picked_up_at: null },
+    "picked-up": { picked_up_at: now },
+    "not-picked-up": { picked_up_at: null },
+  }[change];
+  if (!patch) return;
+  const { error } = await db.from("signups").update(patch).eq("id", id.parse(signupId));
   if (failed("signup update", error)) throw new Error("That didn't save.");
   refresh();
+}
+
+export async function deleteSignup(signupId: string): Promise<Result> {
+  const { db } = await requireAdmin();
+  const { error } = await db.from("signups").delete().eq("id", id.parse(signupId));
+  if (failed("signup delete", error)) return fail("That didn't delete. Please try again.");
+  refresh();
+  return ok("Deleted.");
+}
+
+const signSchema = z.object({
+  address: z.string().trim().min(1, "Please add the street address.").max(300),
+  zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Please enter a 5-digit ZIP code."),
+  signs: z.coerce.number().int().min(1, "Please enter at least 1 sign.").max(100, "That's more than 100 signs."),
+});
+const newSignSchema = signSchema.extend({
+  message: text(2000),
+  delivered: z.literal("on").optional(),
+});
+
+async function insertSign(
+  who: { first_name: string; last_name: string; email: string | null; phone: string | null; contact_id?: string },
+  s: z.infer<typeof newSignSchema>,
+) {
+  const { db } = await requireAdmin();
+  const { delivered, ...sign } = s;
+  const { error } = await db
+    .from("signups")
+    .insert({ ...who, ...sign, type: "yard-sign", handled_at: delivered ? new Date().toISOString() : null });
+  if (failed("sign add", error)) return fail();
+  refresh();
+  return ok(delivered ? "Added to signs in yards." : "Added to signs to deliver.");
+}
+
+/** Adds a request by typing who it's for. Finds them in contacts, or adds them. */
+export async function addSign(_: Result, form: FormData): Promise<Result> {
+  await requireAdmin();
+  const fields = Object.fromEntries(form);
+  const who = z
+    .object({
+      first_name: z.string().trim().min(1, "Please add their first name.").max(100),
+      last_name: z.string().trim().max(100),
+      email: optionalEmail,
+      phone: text(50),
+    })
+    .safeParse(fields);
+  if (!who.success) return firstIssue(who.error);
+  const sign = newSignSchema.safeParse(fields);
+  if (!sign.success) return firstIssue(sign.error);
+  return insertSign(who.data, sign.data);
+}
+
+/** From a person's page: a sign for them. */
+export async function addSignFor(contactId: string, _: Result, form: FormData): Promise<Result> {
+  const { db } = await requireAdmin();
+  const sign = newSignSchema.safeParse(Object.fromEntries(form));
+  if (!sign.success) return firstIssue(sign.error);
+  const { data: c } = await db.from("contacts").select("first_name, last_name, email, phone").eq("id", id.parse(contactId)).single();
+  if (!c) return fail("That contact was deleted.");
+  return insertSign({ ...c, contact_id: contactId }, sign.data);
+}
+
+export async function updateSign(signupId: string, _: Result, form: FormData): Promise<Result> {
+  const { db } = await requireAdmin();
+  const parsed = signSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { error } = await db.from("signups").update(parsed.data).eq("id", id.parse(signupId));
+  if (failed("sign update", error)) return fail();
+  refresh();
+  return ok();
 }
 
 // ---------------------------------------------------------------------------
@@ -196,17 +276,17 @@ export async function addDonationFrom(_: Result, form: FormData): Promise<Result
     .extend({
       first_name: z.string().trim().min(1, "Please add their first name.").max(100),
       last_name: z.string().trim().min(1, "Please add their last name.").max(100),
-      email: z.union([z.literal(""), z.email("That email doesn't look right.").max(200)]),
+      email: optionalEmail,
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return firstIssue(parsed.error);
   const { amount, ...rest } = parsed.data;
-  const { data, error } = await db.rpc("import_donations", { rows: [{ ...rest, amount_cents: amount }] });
+  const { data, error } = await db.rpc("add_donation", { gift: { ...rest, amount_cents: amount } });
   if (failed("donation add", error)) return fail();
-  const r = data as { added: number; people: number };
+  const r = data as { added: boolean; new_contact: boolean };
   refresh();
   if (!r.added) return fail("That gift is already here: same person, amount, date and method.");
-  return ok(r.people ? "Donation added, along with a new contact." : "Donation added.");
+  return ok(r.new_contact ? "Donation added, along with a new contact." : "Donation added.");
 }
 
 export async function setDonation(donationId: string, change: "thanked" | "not-thanked" | "refunded" | "not-refunded") {
@@ -337,90 +417,4 @@ export async function deleteColumn(columnId: string): Promise<Result> {
   if (failed("column delete", error)) return fail("That didn't delete. Please try again.");
   refresh();
   return ok("Column deleted.");
-}
-
-// ---------------------------------------------------------------------------
-// Imports. The page reads the file and sends it here in batches.
-// ---------------------------------------------------------------------------
-
-export type ImportCounts = { added: number; matched?: number; skipped?: number; people?: number };
-
-const cell = z.union([z.string().max(5000), z.number(), z.boolean(), z.array(z.string().max(40)).max(50)]);
-const rowsSchema = z.array(z.record(z.string().max(40), cell)).min(1).max(250);
-
-export async function importRows(kind: "contacts" | "donations", rows: unknown): Promise<ImportCounts | { error: string }> {
-  const { db } = await requireAdmin();
-  const parsed = rowsSchema.safeParse(rows);
-  if (!parsed.success) return { error: "Some of those rows couldn't be read." };
-  const { data, error } =
-    kind === "donations"
-      ? await db.rpc("import_donations", { rows: parsed.data as Json })
-      : await db.rpc("import_contacts", { rows: parsed.data as Json, src: "Spreadsheet" });
-  if (failed(`${kind} import`, error)) return { error: "The database didn't accept those rows." };
-  return data as ImportCounts;
-}
-
-const boardSchema = z
-  .array(
-    z.object({
-      name: columnName,
-      cards: z
-        .array(z.object({ title: z.string().trim().min(1).max(300), details: z.string().max(20000), due_on: z.union([date, z.null()]) }))
-        .max(2000),
-    }),
-  )
-  .min(1)
-  .max(50);
-
-/** Adds a Trello board's lists and cards. Importing the same board again only adds what's new. */
-export async function importBoard(lists: unknown): Promise<{ added: number; skipped: number } | { error: string }> {
-  const { db } = await requireAdmin();
-  const parsed = boardSchema.safeParse(lists);
-  if (!parsed.success) return { error: "That board couldn't be read." };
-  const oops = { error: "The import stopped partway. It's safe to run it again." };
-
-  const [columns, tasks] = await Promise.all([
-    db.from("board_columns").select("id, name").order("position"),
-    db.from("tasks").select("id, column_id, title").limit(1000),
-  ]);
-  if (failed("board read", columns.error ?? tasks.error)) return oops;
-  let have = columns.data ?? [];
-  const names = new Set(parsed.data.map((l) => l.name.toLowerCase()));
-  if (tasks.data?.length === 0) {
-    // Nothing on the board yet, so Trello's lists take the place of the starter columns.
-    const spare = have.filter((c) => !names.has(c.name.toLowerCase())).map((c) => c.id);
-    if (spare.length) {
-      const { error } = await db.from("board_columns").delete().in("id", spare);
-      if (failed("board clear", error)) return oops;
-      have = have.filter((c) => !spare.includes(c.id));
-    }
-  }
-
-  let added = 0;
-  let skipped = 0;
-  for (const [i, list] of parsed.data.entries()) {
-    let column = have.find((c) => c.name.toLowerCase() === list.name.toLowerCase());
-    if (!column) {
-      const made = await db
-        .from("board_columns")
-        .insert({ name: list.name, position: i + 1, is_done: /^(done|complete|completed|finished)\b/i.test(list.name) })
-        .select("id, name")
-        .single();
-      if (failed("column import", made.error) || !made.data) return oops;
-      column = made.data;
-      have.push(column);
-    }
-    const there = new Set(tasks.data?.filter((t) => t.column_id === column.id).map((t) => t.title));
-    const fresh = list.cards.filter((c) => !there.has(c.title));
-    skipped += list.cards.length - fresh.length;
-    if (fresh.length) {
-      const base = there.size;
-      const { error } = await db
-        .from("tasks")
-        .insert(fresh.map((c, n) => ({ ...c, details: c.details || null, column_id: column.id, position: base + n + 1 })));
-      if (failed("task import", error)) return oops;
-      added += fresh.length;
-    }
-  }
-  return { added, skipped };
 }

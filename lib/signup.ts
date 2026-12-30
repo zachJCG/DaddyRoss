@@ -1,10 +1,7 @@
 import { z } from "zod";
 
-import { SIGNUP_TYPES } from "./signup-types";
+import { MUNROE_FALLS_ZIP, SIGNUP_TYPES } from "./signup-types";
 export { SIGNUP_TYPES };
-
-/** ZIP code for Munroe Falls, Ohio. Yard signs are only delivered in the city. */
-export const MUNROE_FALLS_ZIP = "44262";
 
 const opt = z
   .string()

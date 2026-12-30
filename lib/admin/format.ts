@@ -1,4 +1,5 @@
 import type { Tables } from "@/lib/database.types";
+import { MUNROE_FALLS_ZIP } from "@/lib/signup-types";
 
 export type Contact = Tables<"contacts">;
 export type Donation = Tables<"donations">;
@@ -65,6 +66,12 @@ export function phone(p: string) {
   const d = p.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : p;
 }
+
+export const mapUrl = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+/** Where a yard sign goes. People type only their street, because signs stay in town. */
+export const signPlace = (s: Pick<Signup, "address" | "zip">) =>
+  [s.address, (!s.zip || s.zip.startsWith(MUNROE_FALLS_ZIP)) && "Munroe Falls, OH", s.zip].filter(Boolean).join(", ");
+export const signCount = (n: number) => `${n} ${n === 1 ? "sign" : "signs"}`;
 
 /** "Volunteer, yard sign ,": the tags in a comma-separated list. */
 export const splitTags = (s: string) => [...new Set(s.split(/[,;|]/).map((t) => t.trim().slice(0, 40)).filter(Boolean))];

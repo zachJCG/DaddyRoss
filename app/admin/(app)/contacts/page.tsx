@@ -95,11 +95,11 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
       {people.length === 0 ? (
         !filtered && page === 1 && (
           <p className="mt-6 max-w-lg text-slate">
-            No one here yet.{" "}
-            <Link href="/admin/import" className={quiet}>
-              Import your Google Sheet
-            </Link>{" "}
-            or add someone by hand.
+            No one here yet. People from the Get Involved form are added here on their own, and you can{" "}
+            <Link href="/admin/contacts/new" className={quiet}>
+              add someone by hand
+            </Link>
+            .
           </p>
         )
       ) : (

@@ -2,6 +2,7 @@ import { currentAdmin } from "@/lib/admin/auth";
 import { contactFilters, findContacts } from "@/lib/admin/contacts";
 import { dayOf, fullName, SUPPORT, today } from "@/lib/admin/format";
 import { toCsv } from "@/lib/csv";
+import { SIGNUP_TYPES, type SignupType } from "@/lib/signup-types";
 
 /** The database answers at most 1,000 rows at a time, so ask until it runs out. */
 async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code: string } | null }>) {
@@ -14,7 +15,7 @@ async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: T[
   }
 }
 
-/** contacts.csv, donations.csv and tasks.csv. These double as the campaign's backup. */
+/** contacts, donations, signups, yard-signs and tasks, each as a .csv. These double as the campaign's backup. */
 export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const admin = await currentAdmin();
   if (!admin) return new Response("Please sign in first.", { status: 401 });
@@ -43,11 +44,31 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
       db.from("donations").select("*, contacts(*)").order("donated_on", { ascending: false }).order("id").range(a, b),
     );
     csv = toCsv([
-      ["Date", "Amount", "Method", "Receipt ID", "Recurring", "Refunded", "Thanked", "Note", "First Name", "Last Name", "Email", "Phone", "Address", "City", "State", "ZIP", "Occupation", "Employer"],
+      ["Date", "Amount", "Method", "Refunded", "Thanked", "Note", "First Name", "Last Name", "Email", "Phone", "Address", "City", "State", "ZIP", "Occupation", "Employer"],
       ...rows.map((g) => [
-        g.donated_on, (g.amount_cents / 100).toFixed(2), g.method, g.external_id, g.recurring, g.refunded, g.thanked_at && dayOf(g.thanked_at), g.note,
+        g.donated_on, (g.amount_cents / 100).toFixed(2), g.method, g.refunded, g.thanked_at && dayOf(g.thanked_at), g.note,
         g.contacts.first_name, g.contacts.last_name, g.contacts.email, g.contacts.phone, g.contacts.address, g.contacts.city,
         g.contacts.state, g.contacts.zip, g.contacts.occupation, g.contacts.employer,
+      ]),
+    ]);
+  } else if (file === "signups.csv") {
+    const rows = await all((a, b) =>
+      db.from("signups").select("*").neq("type", "yard-sign").order("created_at", { ascending: false }).order("id").range(a, b),
+    );
+    csv = toCsv([
+      ["Signed Up", "For", "First Name", "Last Name", "Email", "Phone", "Address", "ZIP", "Message", "Handled"],
+      ...rows.map((s) => [
+        dayOf(s.created_at), SIGNUP_TYPES[s.type as SignupType], s.first_name, s.last_name, s.email, s.phone, s.address, s.zip,
+        s.message, s.handled_at && dayOf(s.handled_at),
+      ]),
+    ]);
+  } else if (file === "yard-signs.csv") {
+    const rows = await all((a, b) => db.from("signups").select("*").eq("type", "yard-sign").order("created_at").order("id").range(a, b));
+    csv = toCsv([
+      ["Status", "Signs", "First Name", "Last Name", "Address", "ZIP", "Phone", "Email", "Note", "Requested", "Delivered", "Picked Up"],
+      ...rows.map((s) => [
+        s.picked_up_at ? "Picked Up" : s.handled_at ? "In Yard" : "To Deliver", s.signs, s.first_name, s.last_name, s.address, s.zip,
+        s.phone, s.email, s.message, dayOf(s.created_at), s.handled_at && dayOf(s.handled_at), s.picked_up_at && dayOf(s.picked_up_at),
       ]),
     ]);
   } else if (file === "tasks.csv") {

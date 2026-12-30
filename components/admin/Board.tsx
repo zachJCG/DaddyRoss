@@ -87,7 +87,7 @@ export default function Board({
         <Message result={result} />
       </div>
 
-      <div className="-mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:snap-none lg:px-0">
+      <div className="relative -mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:snap-none lg:px-0">
         {columns.map((c, i) => {
           const cards = byColumn.get(c.id) ?? [];
           const over = target?.column === c.id;
@@ -165,16 +165,11 @@ export default function Board({
           );
         })}
       </div>
-      {columns.length === 0 && <p className="mt-2 text-slate">Add a column to get started, or import your Trello board.</p>}
+      {columns.length === 0 && <p className="mt-2 text-slate">Add a column to get started.</p>}
       <p className="mt-2 text-sm text-slate">
-        <Link href="/admin/import?what=trello" className={quiet}>
-          Import from Trello
-        </Link>{" "}
-        or{" "}
         <a href="/admin/export/tasks.csv" className={quiet} download>
-          export these tasks
+          Export these tasks
         </a>
-        .
       </p>
 
       <Dialog open={open !== null} onClose={() => setOpen(null)}>

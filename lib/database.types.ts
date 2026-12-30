@@ -143,11 +143,9 @@ export type Database = {
           contact_id: string;
           created_at: string;
           donated_on: string;
-          external_id: string | null;
           id: string;
           method: string;
           note: string | null;
-          recurring: boolean;
           refunded: boolean;
           thanked_at: string | null;
         };
@@ -157,11 +155,9 @@ export type Database = {
           contact_id: string;
           created_at?: string;
           donated_on: string;
-          external_id?: string | null;
           id?: string;
           method?: string;
           note?: string | null;
-          recurring?: boolean;
           refunded?: boolean;
           thanked_at?: string | null;
         };
@@ -170,11 +166,9 @@ export type Database = {
           contact_id?: string;
           created_at?: string;
           donated_on?: string;
-          external_id?: string | null;
           id?: string;
           method?: string;
           note?: string | null;
-          recurring?: boolean;
           refunded?: boolean;
           thanked_at?: string | null;
         };
@@ -197,6 +191,7 @@ export type Database = {
       };
       signups: {
         Row: {
+          added_by: string | null;
           address: string | null;
           contact_id: string | null;
           created_at: string;
@@ -207,11 +202,14 @@ export type Database = {
           last_name: string;
           message: string | null;
           phone: string | null;
+          picked_up_at: string | null;
+          signs: number;
           type: string;
           zip: string | null;
         };
         ComputedFields: never;
         Insert: {
+          added_by?: string | null;
           address?: string | null;
           contact_id?: string | null;
           created_at?: string;
@@ -222,10 +220,13 @@ export type Database = {
           last_name: string;
           message?: string | null;
           phone?: string | null;
+          picked_up_at?: string | null;
+          signs?: number;
           type: string;
           zip?: string | null;
         };
         Update: {
+          added_by?: string | null;
           address?: string | null;
           contact_id?: string | null;
           created_at?: string;
@@ -236,6 +237,8 @@ export type Database = {
           last_name?: string;
           message?: string | null;
           phone?: string | null;
+          picked_up_at?: string | null;
+          signs?: number;
           type?: string;
           zip?: string | null;
         };
@@ -350,6 +353,7 @@ export type Database = {
       };
     };
     Functions: {
+      add_donation: { Args: { gift: Json }; Returns: Json };
       admin_totals: { Args: Record<PropertyKey, never>; Returns: Json };
       admins: {
         Args: Record<PropertyKey, never>;
@@ -366,8 +370,6 @@ export type Database = {
           uses: number;
         }[];
       };
-      import_contacts: { Args: { rows: Json; src?: string }; Returns: Json };
-      import_donations: { Args: { rows: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

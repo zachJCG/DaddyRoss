@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { addDonation, addNote, addTaskFor, deleteContact, deleteNote, setSignupHandled } from "@/app/admin/actions";
+import { addDonation, addNote, addSignFor, addTaskFor, deleteContact, deleteNote, deleteSignup, setSignup } from "@/app/admin/actions";
 import ContactForm from "@/components/admin/ContactForm";
 import GiftActions from "@/components/admin/GiftActions";
 import GiftFields from "@/components/admin/GiftFields";
+import SignActions, { NewSignFields, SignFields, signStatus } from "@/components/admin/SignActions";
 import { card, h1, h2, input, quiet, secondary } from "@/components/admin/styles";
 import { ActionForm, DeleteButton, Field, Submit } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
-import { dateTime, day, dayOf, fullName, money, NOTE_KINDS, phone, today } from "@/lib/admin/format";
+import { dateTime, day, dayOf, fullName, mapUrl, money, NOTE_KINDS, phone, signCount, today } from "@/lib/admin/format";
 import { SIGNUP_TYPES, type SignupType } from "@/lib/signup-types";
 
 export const metadata: Metadata = { title: "Contact" };
@@ -31,7 +32,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   if (!c) notFound();
 
   const total = gifts.data.reduce((sum, g) => sum + (g.refunded ? 0 : g.amount_cents), 0);
-  const who = (email: string) => team.find((a) => a.email === email)?.name ?? (email === "import" ? "Import" : email);
+  const who = (email: string) => team.find((a) => a.email === email)?.name ?? email;
   const digits = c.phone?.replace(/[^\d+]/g, "");
   const place = [c.address, c.city, [c.state, c.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
@@ -67,7 +68,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
           )}
           {c.address && (
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
+              href={mapUrl(place)}
               target="_blank"
               rel="noopener noreferrer"
               className={secondary}
@@ -130,7 +131,6 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                     <strong className={g.refunded ? "line-through" : ""}>{money(g.amount_cents)}</strong>{" "}
                     <span className="text-slate">
                       {day(g.donated_on)}, {g.method}
-                      {g.recurring && ", recurring"}
                       {g.refunded && ", refunded"}
                       {g.thanked_at && !g.refunded && ", thanked"}
                     </span>
@@ -170,7 +170,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
             <ActionForm action={addTaskFor.bind(null, id)} submit="Add task" reset>
               <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
                 <Field label="Task">
-                  <input name="title" required maxLength={300} placeholder="Drop off a yard sign" autoComplete="off" className={input} />
+                  <input name="title" required maxLength={300} placeholder="Call back about hosting" autoComplete="off" className={input} />
                 </Field>
                 <Field label="Due" hint="(optional)">
                   <input name="due_on" type="date" className={input} />
@@ -179,29 +179,44 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
             </ActionForm>
           </section>
 
-          {signups.data.length > 0 && (
-            <section className={card} aria-labelledby="from-site">
-              <h2 id="from-site" className={h2}>
-                From the website
-              </h2>
-              <ul className="mt-2 divide-y divide-navy/10">
-                {signups.data.map((s) => (
-                  <li key={s.id} className="py-3 text-[0.9375rem]">
-                    <p>
-                      <strong>{SIGNUP_TYPES[s.type as SignupType]}</strong> <span className="text-slate">{dateTime(s.created_at)}</span>
-                    </p>
-                    <p className="text-slate [overflow-wrap:anywhere]">
-                      {[fullName(s), s.email, s.phone && phone(s.phone), s.address, s.zip].filter(Boolean).join(" · ")}
-                    </p>
-                    {s.message && <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">“{s.message}”</p>}
-                    <form action={setSignupHandled.bind(null, s.id, !s.handled_at)} className="mt-1">
-                      <Submit className={quiet}>{s.handled_at ? "Handled. Undo" : "Mark handled"}</Submit>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <section className={card} aria-labelledby="signups">
+            <h2 id="signups" className={h2}>
+              Signups and yard signs
+            </h2>
+            <ul className="mt-2 divide-y divide-navy/10 empty:hidden">
+              {signups.data.map((s) => (
+                <li key={s.id} className="py-3 text-[0.9375rem]">
+                  <p>
+                    <strong>{s.type === "yard-sign" ? signCount(s.signs) : SIGNUP_TYPES[s.type as SignupType]}</strong>{" "}
+                    <span className="text-slate">{s.type === "yard-sign" ? signStatus(s) : dateTime(s.created_at)}</span>
+                  </p>
+                  <p className="text-slate [overflow-wrap:anywhere]">
+                    {[fullName(s), s.email, s.phone && phone(s.phone), s.address, s.zip].filter(Boolean).join(" · ")}
+                  </p>
+                  {s.message && <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">“{s.message}”</p>}
+                  <div className="mt-1">
+                    {s.type === "yard-sign" ? (
+                      <SignActions s={s} />
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <form action={setSignup.bind(null, s.id, s.handled_at ? "not-handled" : "handled")}>
+                          <Submit className={quiet}>{s.handled_at ? "Handled. Undo" : "Mark handled"}</Submit>
+                        </form>
+                        <DeleteButton action={deleteSignup.bind(null, s.id)} confirm="Delete this signup?" />
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <details className="mt-3">
+              <summary className={quiet}>Add a yard sign request</summary>
+              <ActionForm action={addSignFor.bind(null, id)} submit="Add request" reset className="mt-3 grid gap-3">
+                <SignFields address={c.address} zip={c.zip} />
+                <NewSignFields />
+              </ActionForm>
+            </details>
+          </section>
         </div>
 
         <section className={card} aria-labelledby="details">
@@ -210,7 +225,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
           </h2>
           <ContactForm key={c.updated_at} contact={c} knownTags={tags.data.map((t) => t.tag)} />
           <div className="mt-6 border-t border-navy/10 pt-4">
-            <DeleteButton action={deleteContact.bind(null, id)} label="Delete this contact" confirm="Delete this person and their notes?" />
+            <DeleteButton action={deleteContact.bind(null, id)} label="Delete this contact" confirm="Delete this person, their notes and their signups?" />
           </div>
         </section>
       </div>
