@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { signupSchema, SIGNUP_TYPES, type Signup } from "@/lib/signup";
+import { websiteClient } from "@/lib/supabase";
 
 // Simple per-IP rate limit: 5 submissions per 10 minutes per server instance.
 const WINDOW_MS = 10 * 60 * 1000;
@@ -26,7 +27,28 @@ async function readBody(req: NextRequest): Promise<{ data: Record<string, unknow
   return { data, isForm: true };
 }
 
-/** SIGNUP_PROVIDER wins; otherwise use whichever credential is present. */
+/** Saves the signup where /admin shows it. False if the database isn't set up. */
+async function save(s: Signup) {
+  const db = websiteClient();
+  if (!db) return false;
+  const { error } = await db
+    .from("signups")
+    .insert({
+      type: s.type,
+      first_name: s.firstName,
+      last_name: s.lastName,
+      email: s.email,
+      phone: s.phone?.slice(0, 50),
+      address: s.address?.slice(0, 300),
+      zip: s.zip,
+      message: s.message,
+    })
+    .abortSignal(AbortSignal.timeout(10000));
+  if (error) throw new Error(`database ${error.code}`);
+  return true;
+}
+
+/** Without a database: SIGNUP_PROVIDER wins; otherwise use whichever credential is present. */
 function providerName() {
   if (process.env.SIGNUP_PROVIDER) return process.env.SIGNUP_PROVIDER;
   if (process.env.RESEND_API_KEY) return "resend";
@@ -131,7 +153,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await deliver(parsed.data, id);
+    if (!(await save(parsed.data))) await deliver(parsed.data, id);
   } catch (e) {
     // Log only the request ID and a non-personal reason.
     console.error(`signup ${id} failed: ${(e as Error).message}`);

@@ -10,8 +10,10 @@ Next.js (App Router) + Tailwind, deployed on Vercel. The full build spec is in [
 | Photos | `brand/photos/` |
 | All site copy | `content/site.ts`. Search for `TODO(ross):` to find copy that still needs Ross's words |
 | Newsletter feed | `lib/substack.ts` reads rossmunroefalls.substack.com/feed hourly |
-| Get Involved form | `components/SignupForm.tsx` opens a filled-in email to `site.email` (in `content/site.ts`) in the visitor's email app; `lib/signup-email.ts` writes it |
-| Signup form API (not used by the form right now) | `app/api/signup/route.ts` |
+| Get Involved form | `components/SignupForm.tsx` sends the details to `app/api/signup/route.ts`, which saves them for `/admin`. It also opens a filled-in email to `site.email` (in `content/site.ts`) in the visitor's email app; `lib/signup-email.ts` writes it |
+| Public pages | `app/(site)/` |
+| Campaign admin | `/admin`: pages in `app/admin/`, parts in `components/admin/`, helpers in `lib/admin/` |
+| Campaign database | `supabase/`. How to add or remove an admin is in [`supabase/README.md`](supabase/README.md) |
 
 ## Run locally
 
@@ -21,6 +23,8 @@ npm run dev     # http://localhost:3000
 npm run build
 ```
 
+Without the `SUPABASE_*` values below in `.env.local`, everything but `/admin` works.
+
 ## Deploy on Vercel
 
 1. Import `zachJCG/DaddyRoss`. The Next.js preset is detected automatically, and the root directory is `/`.
@@ -28,6 +32,8 @@ npm run build
 
    | Name | Value |
    |---|---|
+   | `SUPABASE_URL` | The DaddyRoss project's URL, from Supabase → Project Settings → API |
+   | `SUPABASE_PUBLISHABLE_KEY` | Its publishable key, from the same place. Never the secret key |
    | `SIGNUP_PROVIDER` | `resend` (set) or `webhook`. If unset, the form uses whichever of `RESEND_API_KEY` / `SIGNUP_WEBHOOK_URL` is present |
    | `SIGNUP_NOTIFY_EMAIL` | Inbox that gets each Get Involved submission (set in Vercel; kept out of this public repo) |
    | `RESEND_API_KEY` | From resend.com → API Keys. Until a campaign domain is verified in Resend, the Resend account must be registered to the `SIGNUP_NOTIFY_EMAIL` address — Resend's test sender only delivers to the account owner |
@@ -38,7 +44,7 @@ npm run build
 3. Turn on Web Analytics.
 4. Domain (registered at Squarespace): add it in Vercel → Domains, then in Squarespace DNS set an `A` record on `@` to `76.76.21.21` and a `CNAME` on `www` to `cname.vercel-dns.com`. Use whatever records Vercel shows if they differ.
 
-The `SIGNUP_*` and `RESEND_API_KEY` values only matter to `/api/signup`, which the Get Involved form doesn't call: the form opens an email to Ross instead. They're kept so the form can go back to sending directly once the campaign domain is verified in Resend. Env changes apply on the next deploy.
+`/admin` needs the two `SUPABASE_*` values. With them set, Get Involved signups are saved to the database and the `SIGNUP_*` and `RESEND_API_KEY` values aren't used. Those are kept for sending signups by email, which needs the campaign domain verified in Resend. Env changes apply on the next deploy.
 
 ## Motion
 
@@ -49,5 +55,5 @@ The site moves like the High Water wave: letters surface, photos fill up, pages 
 - `components/motion/` has the pieces: `Words`, `Letters`, `Odometer`, `ActedWord`, `Marked`, `SurfText`, `WaveLine`, `YardSign`.
 - To reveal something on scroll, add `data-rv="up"` (or `left`, `pop`, `fill`, `words`) and, to stagger it, `style={{ "--i": n }}`. `MotionRoot` does the rest. Nothing is hidden for visitors without JavaScript.
 - `SurfText` (the slogan above Chip In) has two drawings: on phones one phrase sits on the wave at a time, from `sm` up the slogan runs along it.
-- Back and Forward show the page as it was, with no wave and no reveals (`app/template.tsx`).
+- Back and Forward show the page as it was, with no wave and no reveals (`app/(site)/template.tsx`).
 - The hero wave only slides sideways. Moving it up or down would show the bottom edge of the headshot.
