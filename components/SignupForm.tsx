@@ -8,14 +8,16 @@ import { signupEmail } from "@/lib/signup-email";
 type Status =
   | { state: "idle" }
   | { state: "error"; fieldErrors: Record<string, string> }
-  | { state: "opened"; email: ReturnType<typeof signupEmail> };
+  /** saved: undefined while the campaign's copy is on its way, then whether it arrived. */
+  | { state: "opened"; email: ReturnType<typeof signupEmail>; saved?: boolean };
 
 const panel = "rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgb(15_53_84/0.06)] ring-1 ring-navy/[0.06] sm:p-10";
 
 /**
- * Opens an email to the campaign in the visitor's own email app, filled in from
- * the form. Nothing is sent to this website. Without JavaScript, the browser
- * opens a plainer version itself from the form's mailto action.
+ * Saves the visitor's details for the campaign (they show up in /admin) and opens
+ * an email to Ross in their own email app, filled in from the form. If saving
+ * fails, the email still gets it there. Without JavaScript, the browser opens a
+ * plainer version itself from the form's mailto action.
  */
 export default function SignupForm({
   defaultType = "volunteer",
@@ -57,6 +59,16 @@ export default function SignupForm({
     const email = signupEmail(contactEmail, parsed.data);
     setCopied(false);
     setStatus({ state: "opened", email });
+    // keepalive: the request finishes even if the email app takes over the tab.
+    fetch("/api/signup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(parsed.data),
+      keepalive: true,
+    })
+      .then((r) => r.ok)
+      .catch(() => false)
+      .then((saved) => setStatus((s) => (s.state === "opened" && s.email === email ? { ...s, saved } : s)));
     window.location.href = email.mailto;
   }
 
@@ -195,20 +207,32 @@ export default function SignupForm({
 
       <div>
         <button type="submit" className="btn btn-lg btn-primary w-full sm:w-auto">
-          Email Ross
+          Send to Ross
         </button>
         <p className="mt-3 text-[0.9375rem] text-slate">
-          This opens an email to Ross with your details filled in. Press send there to finish.
+          This sends your details to the campaign and opens an email to Ross with them filled in.
         </p>
       </div>
 
       <div role="status" ref={opened} className="scroll-mb-6 empty:hidden">
         {status.state === "opened" && (
           <div className="rounded-xl bg-teal/10 p-5 sm:p-6">
-            <h2 className="text-xl font-bold">One more step: press send</h2>
-            <p className="mt-2 text-base">Your email to Ross should be open now. Once you send it, you’re all set.</p>
+            {status.saved ? (
+              <>
+                <h2 className="text-xl font-bold">Thank you! We have your details</h2>
+                <p className="mt-2 text-base">
+                  Someone from the campaign will be in touch. An email to Ross should be open too. Send it if you’d like him to hear from
+                  you directly, or close it.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-xl font-bold">{status.saved === false ? "One more step: press send" : "Sending…"}</h2>
+                <p className="mt-2 text-base">Your email to Ross should be open now.{status.saved === false && " Once you send it, you’re all set."}</p>
+              </>
+            )}
             <p className="mt-4 text-base">
-              Nothing opened? Copy your note and send it to{" "}
+              Nothing opened? {status.saved ? "You’re all set, or you can" : "Copy your note and"} send it to{" "}
               <a href={status.email.mailto} className="link [overflow-wrap:anywhere]">
                 {contactEmail}
               </a>

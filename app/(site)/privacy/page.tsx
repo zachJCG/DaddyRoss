@@ -9,7 +9,7 @@ const sections: { h: string; p: ReactNode[] }[] = [
   {
     h: "What we collect",
     p: [
-      "The Get Involved form opens an email to Ross in your own email app, filled in with what you typed: your name, email and/or phone, ZIP code, and — if you ask for a yard sign — your street address, plus any message you add. We get it only when you press send.",
+      "When you press “Send to Ross” on the Get Involved form, we save what you typed: your name, email and/or phone, ZIP code, street address if you gave one (we need it for yard signs), and any message you add. It also opens an email to Ross in your own email app, filled in with the same details. Sending that email is up to you.",
       "This site uses Vercel Web Analytics to count page visits. It doesn’t use cookies and doesn’t identify you personally.",
     ],
   },
@@ -22,14 +22,14 @@ const sections: { h: string; p: ReactNode[] }[] = [
   {
     h: "Who sees it",
     p: [
-      "Campaign staff and volunteers who need it to follow up with you. Your email goes to the campaign’s inbox; the website itself never receives or keeps what you type in the form.",
+      "Campaign staff and volunteers who need it to follow up with you. What you send through the form is kept in the campaign’s private database, hosted by Supabase, which only people Ross gives a login to can open.",
       "Donations are handled by ActBlue under ActBlue’s own privacy policy. Campaign email list signups are handled by Mailchimp, and newsletter subscriptions by Substack, each under its own privacy policy.",
     ],
   },
   {
     h: "How to opt out",
     p: [
-      "Reply to any message from us and ask to be removed, and we will. You can unsubscribe from the campaign email list or the newsletter from any email they send.",
+      "Reply to any message from us and ask to be removed, and we will. You can also ask us to delete what you sent through the form. You can unsubscribe from the campaign email list or the newsletter from any email they send.",
       <>
         For any other privacy request, email{" "}
         <a href={`mailto:${site.email}`} className="link [overflow-wrap:anywhere]">

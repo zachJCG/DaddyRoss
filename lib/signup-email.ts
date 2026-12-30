@@ -17,7 +17,7 @@ export function signupEmail(to: string, s: Signup) {
     s.phone && `Phone: ${s.phone}`,
     s.address && `Address: ${s.address}`,
     `ZIP: ${s.zip}`,
-    // The website keeps no copy, so the email is the campaign's only record of consent.
+    // If the website couldn't save a copy, this email is the campaign's only record of consent.
     "OK to contact me about this: Yes",
     ...(s.message ? ["", s.message] : []),
   ].filter((l) => l !== undefined);

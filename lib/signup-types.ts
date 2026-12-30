@@ -4,4 +4,7 @@ export const SIGNUP_TYPES = {
   host: "Host a meet-and-greet",
   updates: "Stay updated",
 } as const;
+
+/** ZIP code for Munroe Falls, Ohio. Yard signs are only delivered in the city. */
+export const MUNROE_FALLS_ZIP = "44262";
 export type SignupType = keyof typeof SIGNUP_TYPES;
