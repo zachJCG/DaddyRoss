@@ -32,7 +32,7 @@ It can add a Get Involved signup, and nothing else. It can't read signups, conta
 ## Free plan
 
 - A project with almost no activity for a week gets paused. Supabase emails the project's owner first, and it can be restored from the dashboard.
-- There are no downloadable backups, so use Export in Contacts, Donations and Board now and then.
+- There are no downloadable backups, so use Export in Contacts, Donations and Board now and then. Contacts and Donations files can be imported back; note history and tasks are there to read.
 
 ## Changing the database
 

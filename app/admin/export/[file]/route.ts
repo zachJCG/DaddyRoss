@@ -25,12 +25,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   if (file === "contacts.csv") {
     const f = contactFilters(Object.fromEntries(new URL(req.url).searchParams));
     const rows = await all((a, b) => findContacts(db, f).range(a, b));
+    const notes = new Map<string, string[]>();
+    for (const n of await all((a, b) => db.from("contact_notes").select("*").order("created_at").order("id").range(a, b))) {
+      notes.set(n.contact_id, [...(notes.get(n.contact_id) ?? []), `${dayOf(n.created_at)}: ${n.body}`]);
+    }
     csv = toCsv([
-      ["First Name", "Last Name", "Email", "Phone", "Address", "City", "State", "ZIP", "Occupation", "Employer", "Support Level", "Tags", "Do Not Contact", "Total Given", "Gifts", "Last Gift", "Source", "Added"],
+      ["First Name", "Last Name", "Email", "Phone", "Address", "City", "State", "ZIP", "Occupation", "Employer", "Support Level", "Tags", "Do Not Contact", "Total Given", "Gifts", "Last Gift", "Source", "Added", "Note History"],
       ...rows.map((c) => [
         c.first_name, c.last_name, c.email, c.phone, c.address, c.city, c.state, c.zip, c.occupation, c.employer,
         c.support && SUPPORT[c.support as keyof typeof SUPPORT], c.tags?.join(", "), c.do_not_contact,
         ((c.total_cents ?? 0) / 100).toFixed(2), c.gifts, c.last_gift_on, c.source, c.created_at && dayOf(c.created_at),
+        notes.get(c.id!)?.join("\n"),
       ]),
     ]);
   } else if (file === "donations.csv") {

@@ -22,6 +22,7 @@ export const FIELDS: Record<"contacts" | "donations", Field[]> = {
   contacts: [
     ...person,
     { key: "support", label: "Support level", names: ["support", "supportlevel", "supporter"] },
+    { key: "do_not_contact", label: "Do not contact", names: ["donotcontact", "dnc", "donotcall", "donotemail", "optout", "optedout", "unsubscribed"] },
     { key: "tags", label: "Tags", names: ["tags", "tag", "labels", "groups", "category", "type", "interests"] },
     { key: "note", label: "Notes", names: ["notes", "note", "comments", "comment", "details"] },
   ],
@@ -31,6 +32,8 @@ export const FIELDS: Record<"contacts" | "donations", Field[]> = {
     { key: "external_id", label: "Receipt ID", names: ["receiptid", "lineitemid", "contributionid", "ordernumber", "receipt"] },
     { key: "method", label: "Method", names: ["method", "paymentmethod", "how", "via"] },
     { key: "recurring", label: "Recurring", names: ["recurring", "recurringtotalmonths", "recurrence"] },
+    { key: "refunded", label: "Refunded", names: ["refunded"] },
+    { key: "thanked", label: "Thanked", names: ["thanked", "thankyou", "thankyousent"] },
     ...person,
     { key: "gift_note", label: "Donation note", names: ["note", "notes", "memo", "comments", "comment"] },
   ],
@@ -78,6 +81,9 @@ const SUPPORT_WORDS: [RegExp, string][] = [
 ];
 const word = (list: [RegExp, string][], v: string) => list.find(([re]) => re.test(v))?.[1];
 
+/** "Yes", "x", a date: anything but a clear no. */
+const yes = (v: string) => !/^([$0.]+|n|no|none|n\/a|false|-+)$/i.test(v);
+
 export type ImportRow = Record<string, string | number | boolean | string[]>;
 
 /** Turns one spreadsheet row into what the database takes, or says why it can't. */
@@ -108,6 +114,7 @@ export function toRow(kind: keyof typeof FIELDS, fields: string[], cells: string
     if (v.note) row.note = v.note.slice(0, 5000);
     const support = v.support && word(SUPPORT_WORDS, v.support);
     if (support) row.support = support;
+    if (v.do_not_contact && yes(v.do_not_contact)) row.do_not_contact = true;
     return row;
   }
 
@@ -122,6 +129,9 @@ export function toRow(kind: keyof typeof FIELDS, fields: string[], cells: string
   row.method = v.method ? (word(METHOD_WORDS, v.method) ?? "Other") : v.external_id ? "ActBlue" : "Other";
   // ActBlue: total months, or "unlimited". 1 or 0 is a one-time gift.
   if (v.recurring) row.recurring = !/^(0|1|no|false|n)$/i.test(v.recurring);
+  if (v.refunded && yes(v.refunded)) row.refunded = true;
+  // Noon, so it's the same day in Ohio.
+  if (v.thanked && yes(v.thanked)) row.thanked_at = `${parseDay(v.thanked) ?? on}T12:00:00Z`;
   if (v.gift_note) row.note = v.gift_note.slice(0, 1000);
   return row;
 }
