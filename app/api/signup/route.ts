@@ -24,7 +24,7 @@ async function readBody(req: NextRequest): Promise<{ data: Record<string, unknow
   const data: Record<string, unknown> = Object.fromEntries(
     [...fd.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]),
   );
-  data.types = fd.getAll("types");
+  if (fd.has("types")) data.types = fd.getAll("types");
   data.consent = data.consent === "on" || data.consent === "true";
   return { data, isForm: true };
 }
