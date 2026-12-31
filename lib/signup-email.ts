@@ -1,9 +1,9 @@
-import { SIGNUP_TYPES } from "./signup-types";
+import { typeList } from "./signup-types";
 import type { Signup } from "./signup";
 
 /** The email a Get Involved form turns into, plus links that open it ready to send. */
 export function signupEmail(to: string, s: Signup) {
-  const label = SIGNUP_TYPES[s.type];
+  const label = typeList(s.types);
   const name = `${s.firstName} ${s.lastName}`;
   const subject = `${label}: ${name}`;
   const lines = [

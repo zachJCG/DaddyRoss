@@ -246,8 +246,10 @@ export const site = {
   },
 
   getInvolved: {
-    intro:
-      "Put up a yard sign, knock a few doors, or host neighbors for a conversation with Ross. Tell us how you’d like to help.",
+    /** Big line under the title. The marks are the phrases the highlighter swipes, in order, and must match it exactly. */
+    hook: "We’ll win this one yard, one door and one neighbor at a time.",
+    hookMarks: ["one yard", "one door", "one neighbor"],
+    intro: "Put up a sign, knock a few doors or invite the neighbors over to meet Ross. Pick one, or go all in.",
     actions: [
       { type: "volunteer", title: "Volunteer", text: "Knock doors, drop literature, or help at events." },
       { type: "yard-sign", title: "Get a yard sign", text: "Show your support with a sign for any address in Munroe Falls." },

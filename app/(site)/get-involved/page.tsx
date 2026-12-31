@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import SignupForm from "@/components/SignupForm";
 import ExternalLink from "@/components/ExternalLink";
 import { MailIcon } from "@/components/icons";
+import Marked from "@/components/motion/Marked";
 import YardSign from "@/components/motion/YardSign";
 
 export const metadata: Metadata = {
@@ -19,13 +20,17 @@ export default function GetInvolved() {
       <PageHeader
         label="Get involved"
         title="Join the team"
-        lead={site.getInvolved.intro}
         aside={
-          <div className="mx-auto -mb-16 mt-8 w-40 sm:-mb-[5.5rem] lg:absolute lg:bottom-0 lg:right-[max(2.5rem,calc(50vw-35.5rem))] lg:mb-0 lg:w-64 xl:w-72">
+          <div className="mx-auto mt-10 -mb-6 w-[94%] max-w-96 md:mt-0 md:w-full md:max-w-none md:self-end">
             <YardSign />
           </div>
         }
-      />
+      >
+        <p className="hook mt-6">
+          <Marked text={site.getInvolved.hook} phrase={site.getInvolved.hookMarks} />
+        </p>
+        <p className="mt-5 max-w-lg text-slate">{site.getInvolved.intro}</p>
+      </PageHeader>
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div data-rv="up" className="lg:col-span-7">
