@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { MUNROE_FALLS_ZIP, SIGNUP_TYPES } from "./signup-types";
-export { SIGNUP_TYPES };
+import { MUNROE_FALLS_ZIP, SIGNUP_TYPES, type SignupType } from "./signup-types";
+
+const TYPES = Object.keys(SIGNUP_TYPES) as [SignupType, ...SignupType[]];
 
 const opt = z
   .string()
@@ -12,7 +13,11 @@ const opt = z
 
 export const signupSchema = z
   .object({
-    type: z.enum(Object.keys(SIGNUP_TYPES) as [keyof typeof SIGNUP_TYPES, ...(keyof typeof SIGNUP_TYPES)[]]),
+    /** Every way they'd like to help, once each. */
+    types: z
+      .array(z.enum(TYPES))
+      .min(1, "Please pick at least one way to help.")
+      .transform((picked) => TYPES.filter((t) => picked.includes(t))),
     firstName: z.string().trim().min(1, "Please add your first name.").max(80),
     lastName: z.string().trim().min(1, "Please add your last name.").max(80),
     email: z
@@ -37,12 +42,12 @@ export const signupSchema = z
     if (!d.email && !d.phone) {
       ctx.addIssue({ code: "custom", path: ["email"], message: "Please give us an email or a phone number." });
     }
-    if (d.type === "yard-sign") {
+    if (d.types.includes("yard-sign")) {
       if (!d.address) {
         ctx.addIssue({ code: "custom", path: ["address"], message: "We need a street address to deliver your sign." });
       }
       if (!d.zip.startsWith(MUNROE_FALLS_ZIP)) {
-        ctx.addIssue({ code: "custom", path: ["zip"], message: "Yard signs are for addresses in Munroe Falls (ZIP 44262)." });
+        ctx.addIssue({ code: "custom", path: ["zip"], message: "Yard signs only go to Munroe Falls (ZIP 44262). Outside the city? Uncheck “Yard sign” above." });
       }
     }
   });

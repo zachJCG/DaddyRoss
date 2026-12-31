@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { signupSchema, SIGNUP_TYPES, type Signup } from "@/lib/signup";
+import { signupSchema, type Signup } from "@/lib/signup";
+import { typeList } from "@/lib/signup-types";
 import { websiteClient } from "@/lib/supabase";
 
 // Simple per-IP rate limit: 5 submissions per 10 minutes per server instance.
@@ -23,26 +24,33 @@ async function readBody(req: NextRequest): Promise<{ data: Record<string, unknow
   const data: Record<string, unknown> = Object.fromEntries(
     [...fd.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]),
   );
+  if (fd.has("types")) data.types = fd.getAll("types");
   data.consent = data.consent === "on" || data.consent === "true";
   return { data, isForm: true };
 }
 
-/** Saves the signup where /admin shows it. False if the database isn't set up. */
+/**
+ * Saves the signup where /admin shows it, as one row per way they'd like to help, so
+ * a yard sign can be delivered while the rest waits. All of them are saved or none are.
+ * False if the database isn't set up.
+ */
 async function save(s: Signup) {
   const db = websiteClient();
   if (!db) return false;
   const { error } = await db
     .from("signups")
-    .insert({
-      type: s.type,
-      first_name: s.firstName,
-      last_name: s.lastName,
-      email: s.email,
-      phone: s.phone?.slice(0, 50),
-      address: s.address?.slice(0, 300),
-      zip: s.zip,
-      message: s.message,
-    })
+    .insert(
+      s.types.map((type) => ({
+        type,
+        first_name: s.firstName,
+        last_name: s.lastName,
+        email: s.email,
+        phone: s.phone?.slice(0, 50),
+        address: s.address?.slice(0, 300),
+        zip: s.zip,
+        message: s.message,
+      })),
+    )
     .abortSignal(AbortSignal.timeout(10000));
   if (error) throw new Error(`database ${error.code}`);
   return true;
@@ -58,7 +66,7 @@ function providerName() {
 
 async function deliver(s: Signup, id: string) {
   const provider = providerName();
-  const payload = { id, submittedAt: new Date().toISOString(), typeLabel: SIGNUP_TYPES[s.type], ...s };
+  const payload = { id, submittedAt: new Date().toISOString(), typeLabel: typeList(s.types), ...s };
 
   if (provider === "webhook") {
     const url = process.env.SIGNUP_WEBHOOK_URL;
@@ -142,6 +150,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Too many submissions. Please try again in a few minutes." }, { status: 429 });
   }
 
+  // Pages opened before the form took more than one choice send a single `type`.
+  if (!body.data.types && body.data.type) body.data.types = [body.data.type];
   const parsed = signupSchema.safeParse(body.data);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};

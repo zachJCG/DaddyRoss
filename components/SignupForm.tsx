@@ -2,14 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { signupSchema, SIGNUP_TYPES } from "@/lib/signup";
+import { signupSchema } from "@/lib/signup";
 import { signupEmail } from "@/lib/signup-email";
+import { SIGNUP_TYPES, type SignupType } from "@/lib/signup-types";
 
 type Status =
   | { state: "idle" }
   | { state: "error"; fieldErrors: Record<string, string> }
   /** saved: undefined while the campaign's copy is on its way, then whether it arrived. */
   | { state: "opened"; email: ReturnType<typeof signupEmail>; saved?: boolean };
+
+const ALL = Object.keys(SIGNUP_TYPES) as SignupType[];
+
+const choice =
+  "flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 text-base font-semibold ring-1 ring-inset ring-navy/15 transition-[box-shadow,background-color] hover:ring-navy/35 has-[:checked]:bg-teal/10 has-[:checked]:ring-2 has-[:checked]:ring-teal has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink";
+const box = "size-5 shrink-0 accent-[var(--color-teal)] focus-visible:outline-none";
 
 const panel = "rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgb(15_53_84/0.06)] ring-1 ring-navy/[0.06] sm:p-10";
 
@@ -20,26 +27,25 @@ const panel = "rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgb(15_53_84/0.06)] ri
  * plainer version itself from the form's mailto action.
  */
 export default function SignupForm({
-  defaultType = "volunteer",
   contactEmail,
 }: {
-  defaultType?: keyof typeof SIGNUP_TYPES;
   /** The inbox the email is addressed to. */
   contactEmail: string;
 }) {
-  const [type, setType] = useState<string>(defaultType);
+  const [types, setTypes] = useState<SignupType[]>([]);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [copied, setCopied] = useState(false);
   // Until our own checks can run, leave the browser's required-field checks on.
   const [hydrated, setHydrated] = useState(false);
   const opened = useRef<HTMLDivElement>(null);
-  const fe = status.state === "error" ? status.fieldErrors : {};
+  const fe: Record<string, string | undefined> = status.state === "error" ? { ...status.fieldErrors } : {};
+  if (types.length) delete fe.types;
 
-  // Allow deep links like /get-involved?type=yard-sign
+  // Allow deep links like /get-involved?type=yard-sign, with one type or several
   useEffect(() => {
     setHydrated(true);
-    const t = new URLSearchParams(window.location.search).get("type");
-    if (t && t in SIGNUP_TYPES) setType(t);
+    const linked = new URLSearchParams(window.location.search).getAll("type");
+    if (linked.length) setTypes(ALL.filter((t) => linked.includes(t)));
   }, []);
 
   useEffect(() => {
@@ -48,12 +54,15 @@ export default function SignupForm({
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const parsed = signupSchema.safeParse({ ...Object.fromEntries(fd), consent: fd.get("consent") === "on" });
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const parsed = signupSchema.safeParse({ ...Object.fromEntries(fd), types: fd.getAll("types"), consent: fd.get("consent") === "on" });
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
       setStatus({ state: "error", fieldErrors });
+      // The choices are a long way up from the button, so go to the first thing to fix.
+      form.querySelector<HTMLElement>(Object.keys(fieldErrors).map((k) => `[name="${k}"]`).join())?.focus();
       return;
     }
     const email = signupEmail(contactEmail, parsed.data);
@@ -101,26 +110,40 @@ export default function SignupForm({
       className={`${panel} grid gap-8`}
       noValidate={hydrated}
     >
-      <fieldset className="field">
-        <legend className="mb-3">How would you like to help?</legend>
+      <fieldset className="field" aria-describedby={fe.types ? "types-error types-note" : "types-note"}>
+        <legend>How would you like to help?{star}</legend>
+        <p id="types-note" className="mb-1 text-[0.9375rem] text-slate">
+          Pick as many as you like.
+        </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
-          {Object.entries(SIGNUP_TYPES).map(([value, label]) => (
-            <label
-              key={value}
-              className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 text-base font-semibold ring-1 ring-inset ring-navy/15 transition-[box-shadow,background-color] hover:ring-navy/35 has-[:checked]:bg-teal/10 has-[:checked]:ring-2 has-[:checked]:ring-teal has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink"
-            >
+          {/* Needs JavaScript, so it's hidden without it. */}
+          <label className={`${choice} bg-paper sm:col-span-2 noscript:hidden`}>
+            <input
+              type="checkbox"
+              checked={types.length === ALL.length}
+              ref={(el) => {
+                if (el) el.indeterminate = types.length > 0 && types.length < ALL.length;
+              }}
+              onChange={(e) => setTypes(e.target.checked ? ALL : [])}
+              className={box}
+            />
+            Select all
+          </label>
+          {ALL.map((t) => (
+            <label key={t} className={choice}>
               <input
-                type="radio"
-                name="type"
-                value={value}
-                checked={type === value}
-                onChange={() => setType(value)}
-                className="size-5 shrink-0 accent-[var(--color-teal)] focus-visible:outline-none"
+                type="checkbox"
+                name="types"
+                value={t}
+                checked={types.includes(t)}
+                onChange={(e) => setTypes(ALL.filter((x) => (x === t ? e.target.checked : types.includes(x))))}
+                className={box}
               />
-              {label}
+              {SIGNUP_TYPES[t]}
             </label>
           ))}
         </div>
+        {err("types")}
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -150,7 +173,7 @@ export default function SignupForm({
 
         <div className="field sm:col-span-2">
           <label htmlFor="address">
-            Street address{" "}
+            Street address{types.includes("yard-sign") && star}{" "}
             <span className="font-normal text-slate">(required for yard signs; must be in Munroe Falls)</span>
           </label>
           <input id="address" name="address" autoComplete="street-address" className="input" {...aria("address")} />
